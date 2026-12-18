@@ -54,7 +54,7 @@ public final class SafeFileWriter {
     }
 
    
-    public static Optional read(Path file) throws StorageException {
+    public static Optional<String> read(Path file) throws StorageException {
         if (!Files.exists(file)) {
             return Optional.empty();
         }

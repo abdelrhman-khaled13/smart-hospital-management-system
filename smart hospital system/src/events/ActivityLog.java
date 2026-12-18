@@ -19,7 +19,7 @@ public final class ActivityLog {
         return log;
     }
 
-    private synchronized void record(Event event) {
+    private void record(Event event) {
         if (!(event instanceof DomainEvent)) {
             return;
         }
@@ -36,7 +36,7 @@ public final class ActivityLog {
         }
     }
 
-    public synchronized ActivityEntry[] recent(int limit) {
+    public ActivityEntry[] recent(int limit) {
         int count = Math.min(Math.max(0, limit), size);
         ActivityEntry[] result = new ActivityEntry[count];
         for (int i = 0; i < count; i++) {

@@ -1,6 +1,5 @@
 package service.impl;
 
-import common.Clock;
 import common.ErrorCode;
 import common.IdGenerator;
 import common.Result;
@@ -8,6 +7,7 @@ import common.StorageException;
 import common.ValidationResult;
 import data.Store;
 import data.UnitOfWork;
+import data.Entity;
 import domain.people.Doctor;
 import domain.people.Patient;
 import domain.scheduling.Appointment;
@@ -37,14 +37,13 @@ public final class AppointmentServiceImpl implements AppointmentService {
     private final EventBus events;
     private final IdGenerator ids;
     private final BookingRuleChain rules;
-    private final Clock clock;
 
     public AppointmentServiceImpl(Store appointments, Store patients, Store doctors, Store departments,
-                                  UnitOfWork unitOfWork, EventBus events, IdGenerator ids, BookingRuleChain rules, Clock clock) {
-        if (appointments == null || patients == null || doctors == null || unitOfWork == null || events == null || ids == null || rules == null || clock == null)
+                                  UnitOfWork unitOfWork, EventBus events, IdGenerator ids, BookingRuleChain rules) {
+        if (appointments == null || patients == null || doctors == null || unitOfWork == null || events == null || ids == null || rules == null)
             throw new IllegalArgumentException("Appointment service dependencies are required");
         this.appointments = appointments; this.patients = patients; this.doctors = doctors; this.departments = departments;
-        this.unitOfWork = unitOfWork; this.events = events; this.ids = ids; this.rules = rules; this.clock = clock;
+        this.unitOfWork = unitOfWork; this.events = events; this.ids = ids; this.rules = rules;
     }
 
     @Override public Result book(BookingRequest request) throws StorageException {
@@ -122,7 +121,7 @@ public final class AppointmentServiceImpl implements AppointmentService {
 
     @Override public Result slots(String doctorId, LocalDate date) {
         if (findDoctor(doctorId) == null || date == null) return Result.fail(ErrorCode.VALIDATION_FAILED, "Choose a valid doctor and date.");
-        List result = new ArrayList();
+        List<SlotAvailability> result = new ArrayList<>();
         LocalTime start = LocalTime.of(8, 0);
         while (start.plusMinutes(30).compareTo(LocalTime.of(18, 0)) <= 0) {
             LocalDateTime slotStart = date.atTime(start); LocalDateTime slotEnd = slotStart.plusMinutes(30);
@@ -144,7 +143,7 @@ public final class AppointmentServiceImpl implements AppointmentService {
     }
     private boolean overlaps(String doctorId, LocalDateTime start, LocalDateTime end, String ignoreId) { return findOverlapId(doctorId, start, end, ignoreId) != null; }
     private String findOverlapId(String doctorId, LocalDateTime start, LocalDateTime end, String ignoreId) {
-        for (Object value : appointments.findAll()) {
+        for (Entity value : appointments.findAll()) {
             Appointment a = (Appointment) value;
             if (a.getId().equals(ignoreId) || !a.getDoctorId().equals(doctorId) || a.getSlot() == null) continue;
             if (a.getStatus() == AppointmentStatus.CANCELLED || a.getStatus() == AppointmentStatus.NO_SHOW) continue;
@@ -154,9 +153,9 @@ public final class AppointmentServiceImpl implements AppointmentService {
         }
         return null;
     }
-    private List filter(String doctorId, String patientId, LocalDate from, LocalDate to) {
-        List found = new ArrayList();
-        for (Object value : appointments.findAll()) {
+    private List<Appointment> filter(String doctorId, String patientId, LocalDate from, LocalDate to) {
+        List<Appointment> found = new ArrayList<>();
+        for (Entity value : appointments.findAll()) {
             Appointment a = (Appointment) value;
             if (doctorId != null && !doctorId.equals(a.getDoctorId())) continue;
             if (patientId != null && !patientId.equals(a.getPatientId())) continue;
@@ -167,9 +166,9 @@ public final class AppointmentServiceImpl implements AppointmentService {
         }
         return found;
     }
-    private Patient findPatient(String id) { Optional f = patients.findById(id); return f.isPresent() ? (Patient) f.get() : null; }
-    private Doctor findDoctor(String id) { Optional f = doctors.findById(id); return f.isPresent() ? (Doctor) f.get() : null; }
-    private Appointment findAppointment(String id) { if (id == null) return null; Optional f = appointments.findById(id); return f.isPresent() ? (Appointment) f.get() : null; }
+    private Patient findPatient(String id) { Optional<Entity> f = patients.findById(id); return f.isPresent() ? (Patient) f.get() : null; }
+    private Doctor findDoctor(String id) { Optional<Entity> f = doctors.findById(id); return f.isPresent() ? (Doctor) f.get() : null; }
+    private Appointment findAppointment(String id) { if (id == null) return null; Optional<Entity> f = appointments.findById(id); return f.isPresent() ? (Appointment) f.get() : null; }
     private static Appointment copy(Appointment source) {
         Appointment result = new Appointment();
         result.setId(source.getId()); result.setPatientId(source.getPatientId()); result.setDoctorId(source.getDoctorId());

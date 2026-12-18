@@ -2,6 +2,7 @@ package service.impl;
 
 import common.Money;
 import common.Result;
+import data.Entity;
 import data.Store;
 import domain.people.Doctor;
 import domain.scheduling.Appointment;
@@ -37,16 +38,14 @@ public final class ReportServiceImpl implements ReportService {
         if (type == null) return Result.fail(common.ErrorCode.VALIDATION_FAILED, "Select a report type.");
         if (from != null && to != null && from.isAfter(to))
             return Result.fail(common.ErrorCode.VALIDATION_FAILED, "Start date must not be after end date.");
-        switch (type) {
-            case FINANCIAL_SUMMARY: return Result.ok(financialSummary(from, to));
-            case UNPAID_BALANCES: return Result.ok(unpaidBalances(from, to));
-            case APPOINTMENTS_BY_DOCTOR: return Result.ok(appointmentsByDoctor(from, to));
-            case APPOINTMENTS_BY_DEPARTMENT: return Result.ok(appointmentsByDepartment(from, to));
-            case CANCELLATIONS_AND_NO_SHOWS: return Result.ok(closedAppointments(from, to));
-            case LOW_STOCK: return Result.ok(lowStock());
-            case DISPENSING_SUMMARY: return Result.ok(dispensingSummary(from, to));
-            default: return Result.fail(common.ErrorCode.VALIDATION_FAILED, "Unsupported report type.");
-        }
+        if (type.equals(ReportType.FINANCIAL_SUMMARY)) return Result.ok(financialSummary(from, to));
+        if (type.equals(ReportType.UNPAID_BALANCES)) return Result.ok(unpaidBalances(from, to));
+        if (type.equals(ReportType.APPOINTMENTS_BY_DOCTOR)) return Result.ok(appointmentsByDoctor(from, to));
+        if (type.equals(ReportType.APPOINTMENTS_BY_DEPARTMENT)) return Result.ok(appointmentsByDepartment(from, to));
+        if (type.equals(ReportType.CANCELLATIONS_AND_NO_SHOWS)) return Result.ok(closedAppointments(from, to));
+        if (type.equals(ReportType.LOW_STOCK)) return Result.ok(lowStock());
+        if (type.equals(ReportType.DISPENSING_SUMMARY)) return Result.ok(dispensingSummary(from, to));
+        return Result.fail(common.ErrorCode.VALIDATION_FAILED, "Unsupported report type.");
     }
 
     private Report financialSummary(LocalDate from, LocalDate to) {
@@ -68,7 +67,7 @@ public final class ReportServiceImpl implements ReportService {
     }
 
     private Report unpaidBalances(LocalDate from, LocalDate to) {
-        List rows = new ArrayList();
+        List<String[]> rows = new ArrayList<>();
         Money total = Money.ZERO;
         for (Object value : invoices.findAll()) {
             StoredRow row = (StoredRow) value;
@@ -76,7 +75,7 @@ public final class ReportServiceImpl implements ReportService {
             Money remaining = Money.parse(row.get(5)).subtract(Money.parse(row.get(6)));
             if (!remaining.isPositive()) continue;
             total = total.add(remaining);
-            rows.add(new String[]{row.get(0), row.get(2), row.get(7), remaining.toPlainString()});
+            rows.add(new String[]{row.get(0), lookup(patients, row.get(2), 1), row.get(7), remaining.toPlainString()});
         }
         return new Report("Unpaid Balances", from, to,
                 new String[]{"Invoice", "Patient", "Status", "Remaining (EGP)"}, toRows(rows),
@@ -92,28 +91,28 @@ public final class ReportServiceImpl implements ReportService {
     }
 
     private Report groupedAppointments(String title, String label, LocalDate from, LocalDate to, boolean byDoctor) {
-        List keys = new ArrayList();
-        List totals = new ArrayList();
-        List complete = new ArrayList();
+        List<String> keys = new ArrayList<>();
+        List<Integer> totals = new ArrayList<>();
+        List<Integer> complete = new ArrayList<>();
         for (Object value : appointments.findAll()) {
             Appointment appointment = (Appointment) value;
             if (appointment.getSlot() == null || !dateInRange(appointment.getSlot().getDate(), from, to)) continue;
             String id = byDoctor ? appointment.getDoctorId() : appointment.getDepartmentId();
             String name = byDoctor ? lookup(doctors, id, 1) : lookup(departments, id, 1);
             int index = keys.indexOf(name);
-            if (index < 0) { keys.add(name); totals.add(Integer.valueOf(0)); complete.add(Integer.valueOf(0)); index = keys.size() - 1; }
-            totals.set(index, Integer.valueOf(((Integer) totals.get(index)).intValue() + 1));
+            if (index < 0) { keys.add(name); totals.add(0); complete.add(0); index = keys.size() - 1; }
+            totals.set(index, totals.get(index) + 1);
             if (appointment.getStatus() == AppointmentStatus.COMPLETED)
-                complete.set(index, Integer.valueOf(((Integer) complete.get(index)).intValue() + 1));
+                complete.set(index, complete.get(index) + 1);
         }
         String[][] rows = new String[keys.size()][];
-        for (int i = 0; i < keys.size(); i++) rows[i] = new String[]{(String) keys.get(i), String.valueOf(totals.get(i)), String.valueOf(complete.get(i))};
+        for (int i = 0; i < keys.size(); i++) rows[i] = new String[]{keys.get(i), String.valueOf(totals.get(i)), String.valueOf(complete.get(i))};
         return new Report(title, from, to, new String[]{label, "Appointments", "Completed"}, rows,
                 new String[][]{{"Appointments", String.valueOf(sum(totals))}});
     }
 
     private Report closedAppointments(LocalDate from, LocalDate to) {
-        List rows = new ArrayList();
+        List<String[]> rows = new ArrayList<>();
         int cancellations = 0, noShows = 0;
         for (Object value : appointments.findAll()) {
             Appointment appointment = (Appointment) value;
@@ -129,7 +128,7 @@ public final class ReportServiceImpl implements ReportService {
     }
 
     private Report lowStock() {
-        List rows = new ArrayList();
+        List<String[]> rows = new ArrayList<>();
         for (Object value : medications.findAll()) {
             StoredRow medication = (StoredRow) value;
             int stock = integer(medication.get(3));
@@ -142,7 +141,7 @@ public final class ReportServiceImpl implements ReportService {
 
     private Report dispensingSummary(LocalDate from, LocalDate to) {
         int pending = 0, partial = 0, dispensed = 0, rejected = 0;
-        List rows = new ArrayList();
+        List<String[]> rows = new ArrayList<>();
         for (Object value : prescriptions.findAll()) {
             StoredRow prescription = (StoredRow) value;
             if (!inRange(prescription.get(6), from, to)) continue;
@@ -161,7 +160,7 @@ public final class ReportServiceImpl implements ReportService {
 
     private String lookup(Store store, String id, int nameColumn) {
         if (id == null || id.isBlank()) return "Unassigned";
-        java.util.Optional value = store.findById(id);
+        java.util.Optional<Entity> value = store.findById(id);
         if (!value.isPresent()) return id;
         Object entity = value.get();
         if (entity instanceof Doctor) return ((Doctor) entity).getName();
@@ -177,14 +176,14 @@ public final class ReportServiceImpl implements ReportService {
         return (from == null || !date.isBefore(from)) && (to == null || !date.isAfter(to));
     }
     private static int integer(String value) { return Integer.parseInt(value); }
-    private static int sum(List values) {
+    private static int sum(List<Integer> values) {
         int total = 0;
-        for (Object value : values) total += ((Integer) value).intValue();
+        for (Integer value : values) total += value;
         return total;
     }
-    private static String[][] toRows(List source) {
+    private static String[][] toRows(List<String[]> source) {
         String[][] result = new String[source.size()][];
-        for (int i = 0; i < source.size(); i++) result[i] = (String[]) source.get(i);
+        for (int i = 0; i < source.size(); i++) result[i] = source.get(i);
         return result;
     }
 }

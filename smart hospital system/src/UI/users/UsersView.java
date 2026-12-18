@@ -1,4 +1,4 @@
-package UI.screen.users;
+package UI.users;
 
 import domain.people.UserAccount;
 import java.util.List;
@@ -7,7 +7,7 @@ public interface UsersView {
     String getUsername();
     String getPassword();
     String getSelectedRole();
-    void showUsers(List users);
+    void showUsers(List<UserAccount> users);
     void showMessage(String message);
     void showError(String message);
 }

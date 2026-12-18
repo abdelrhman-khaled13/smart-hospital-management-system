@@ -5,6 +5,7 @@ import common.IdGenerator;
 import common.Result;
 import common.StorageException;
 import common.ValidationResult;
+import data.Entity;
 import data.Store;
 import data.UnitOfWork;
 import domain.people.Patient;
@@ -75,38 +76,35 @@ public final class PatientServiceImpl implements PatientService {
     @Override public Result search(PatientQuery query) {
         PatientQuery actual = query == null ? PatientQuery.all() : query;
         String needle = actual.text().toLowerCase();
-        List records = patients.findAll();
-        List matches = new ArrayList();
-        for (Object value : records) {
+        List<Entity> records = patients.findAll();
+        List<Patient> matches = new ArrayList<>();
+        for (Entity value : records) {
             Patient patient = (Patient) value;
             if (actual.status() == ActiveFilter.ACTIVE && !patient.isActive()) continue;
             if (actual.status() == ActiveFilter.INACTIVE && patient.isActive()) continue;
             String haystack = patient.getName() + " " + patient.getPhone() + " " + patient.getId();
             if (needle.isEmpty() || haystack.toLowerCase().contains(needle)) matches.add(patient);
         }
-        Object[] rows = matches.toArray();
-        for (int i = 1; i < rows.length; i++) {
-            Patient current = (Patient) rows[i];
+        for (int i = 1; i < matches.size(); i++) {
+            Patient current = matches.get(i);
             int j = i - 1;
-            while (j >= 0 && compare((Patient) rows[j], current, actual.sort()) > 0) {
-                rows[j + 1] = rows[j--];
+            while (j >= 0 && compare(matches.get(j), current, actual.sort()) > 0) {
+                matches.set(j + 1, matches.get(j--));
             }
-            rows[j + 1] = current;
+            matches.set(j + 1, current);
         }
-        List sorted = new ArrayList();
-        for (Object row : rows) sorted.add(row);
-        return Result.ok(sorted);
+        return Result.ok(matches);
     }
 
     private Patient get(String id) {
         if (id == null || id.isBlank()) return null;
-        Optional found = patients.findById(id.trim());
+        Optional<Entity> found = patients.findById(id.trim());
         return found.isPresent() ? (Patient) found.get() : null;
     }
 
     private Patient findByPhone(String phone, String exceptId) {
-        List records = patients.findAll();
-        for (Object value : records) {
+        List<Entity> records = patients.findAll();
+        for (Entity value : records) {
             Patient patient = (Patient) value;
             if (!patient.getId().equals(exceptId) && patient.getPhone().equals(phone)) return patient;
         }

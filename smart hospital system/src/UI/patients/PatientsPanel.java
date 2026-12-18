@@ -1,4 +1,4 @@
-package UI.screen.patients;
+package UI.patients;
 
 import domain.people.Patient;
 import javax.swing.*;
@@ -64,10 +64,9 @@ public class PatientsPanel extends JPanel implements PatientsView {
     @Override public String getSearchKeyword() { return searchField.getText().trim(); }
 
     @Override
-    public void showPatients(List patients) {
+    public void showPatients(List<Patient> patients) {
         model.setRowCount(0);
-        for (Object value : patients) {
-            Patient p = (Patient) value;
+        for (Patient p : patients) {
             model.addRow(adapter.toRow(p));
         }
     }

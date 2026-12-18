@@ -6,7 +6,7 @@ This note records how the implementation follows the team architecture and the a
 
 | Pattern | Main implementation | Where it is used |
 | --- | --- | --- |
-| MVC | `UI.screen.*` and `UI.*` View/Panel/Presenter pairs | Swing panels forward actions to presenters; presenters call service interfaces and update views. |
+| MVC | `UI.*` View/Panel/Presenter pairs | Swing panels forward actions to presenters; presenters call service interfaces and update views. |
 | Factory | `domain.people.AccountFactory` | Creates user accounts from validated account fields and roles. |
 | Adapter | `UI.patients.PatientTableAdapter` | Converts patient objects into rows consumed by the shared table component. |
 | Facade | `workflow.VisitWorkflowFacade` | Completes a visit across consultation, prescription, appointment, and queue services. |
@@ -40,6 +40,10 @@ This note records how the implementation follows the team architecture and the a
 4. It completes the appointment and closes the queue token in the same unit of work.
 5. If any step fails, the store snapshots are restored and the event batch is discarded. On commit, the observer events are delivered.
 
-## Java type usage
+## Java type and execution model
 
-Parameterized Java type declarations and diamond operators were removed from the source tree to match the request. Collections now use raw declarations with explicit casts at boundaries; this keeps the build compatible but produces unchecked-operation warnings from `javac`.
+Project enums were replaced with named value classes so roles, permissions, statuses, and filters remain readable without enum declarations. Typed Java collections are retained. Results use the project's non-generic `Result` contract, and `TypedLists` validates values when converting result payloads into typed lists.
+
+All application actions run synchronously on Swing's event-dispatch thread. The codebase does not use worker threads, synchronization, or concurrency utilities. `UnitOfWork` snapshots affected stores, commits their CSV files atomically, and restores in-memory state when an operation fails.
+
+User accounts are stored in `data/users.csv` with their role and explicit permissions. Passwords are stored as salted PBKDF2 hashes, not plaintext. Role defaults give administrators every permission and doctors the receptionist permissions plus clinical permissions.

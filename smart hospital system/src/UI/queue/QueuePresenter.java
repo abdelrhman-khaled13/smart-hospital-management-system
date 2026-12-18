@@ -1,12 +1,16 @@
-package UI.screen.queue;
+package UI.queue;
 
 import common.Result;
+import common.StorageException;
+import common.TypedLists;
 import domain.scheduling.QueueEntry;
 import service.QueueService;
-import java.util.List;
 
 public class QueuePresenter {
-    public interface ConsultationNavigator { void open(String appointmentId); }
+    public interface ConsultationNavigator {
+        void open(String appointmentId);
+    }
+
     private final QueueView view;
     private final QueueService service;
     private ConsultationNavigator onConsultationRequested;
@@ -18,8 +22,7 @@ public class QueuePresenter {
 
     public void onCheckIn() {
         try {
-            String appointmentId = view.getAppointmentId();
-            Result result = service.checkInPatient(appointmentId);
+            Result result = service.checkInPatient(view.getAppointmentId());
             if (result.isSuccess()) {
                 QueueEntry entry = (QueueEntry) result.getData();
                 view.showMessage("Checked in. Token: " + entry.getTokenNumber());
@@ -27,15 +30,16 @@ public class QueuePresenter {
             } else {
                 view.showError(result.getMessage());
             }
-        } catch (Exception ex) {
-            view.showError(ex.getMessage());
+        } catch (StorageException exception) {
+            view.showError(message(exception, "Could not check in the patient."));
+        } catch (RuntimeException exception) {
+            view.showError(message(exception, "Could not check in the patient."));
         }
     }
 
     public void onCallNext() {
         try {
-            String doctorId = view.getDoctorId();
-            Result result = service.callNext(doctorId);
+            Result result = service.callNext(view.getDoctorId());
             if (result.isSuccess()) {
                 QueueEntry entry = (QueueEntry) result.getData();
                 view.showMessage("Calling token: " + entry.getTokenNumber());
@@ -43,8 +47,10 @@ public class QueuePresenter {
             } else {
                 view.showError(result.getMessage());
             }
-        } catch (Exception ex) {
-            view.showError(ex.getMessage());
+        } catch (StorageException exception) {
+            view.showError(message(exception, "Could not call the next patient."));
+        } catch (RuntimeException exception) {
+            view.showError(message(exception, "Could not call the next patient."));
         }
     }
 
@@ -58,26 +64,33 @@ public class QueuePresenter {
             view.showError("Enter the appointment id of the called patient.");
             return;
         }
+        String id = appointmentId.trim();
         try {
-            Result result = service.startConsultationForAppointment(appointmentId.trim());
+            Result result = service.startConsultationForAppointment(id);
             if (!result.isSuccess()) {
                 view.showError(result.getMessage());
                 return;
             }
-            view.showMessage("Consultation started for appointment " + appointmentId.trim() + ".");
+            view.showMessage("Consultation started for appointment " + id + ".");
             load();
-            if (onConsultationRequested != null) onConsultationRequested.open(appointmentId.trim());
-        } catch (Exception ex) {
-            view.showError(ex.getMessage() == null ? "Could not start the consultation." : ex.getMessage());
+            if (onConsultationRequested != null) onConsultationRequested.open(id);
+        } catch (StorageException exception) {
+            view.showError(message(exception, "Could not start the consultation."));
+        } catch (RuntimeException exception) {
+            view.showError(message(exception, "Could not start the consultation."));
         }
     }
 
     public void load() {
         Result result = service.getWaitingQueue();
         if (result.isSuccess()) {
-            view.showQueue((List) result.getData());
+            view.showQueue(TypedLists.copyOf(result.getData(), QueueEntry.class));
         } else {
             view.showError(result.getMessage());
         }
+    }
+
+    private static String message(Exception exception, String fallback) {
+        return exception.getMessage() == null ? fallback : exception.getMessage();
     }
 }

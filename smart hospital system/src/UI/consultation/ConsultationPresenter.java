@@ -1,6 +1,5 @@
 package UI.consultation;
 
-import common.Result;
 import domain.clinical.Consultation;
 import domain.pharmacy.Prescription;
 import security.SecuredConsultationService;
@@ -45,8 +44,9 @@ public class ConsultationPresenter {
             return;
         }
 
+        String appointmentId = currentAppointmentId;
         Consultation consultation = new Consultation(
-                currentAppointmentId,
+                appointmentId,
                 bloodPressure,
                 heartRate,
                 temperature,
@@ -55,10 +55,11 @@ public class ConsultationPresenter {
                 notes);
         Prescription prescription = (prescriptionText == null || prescriptionText.isBlank())
                 ? null
-                : new Prescription(currentAppointmentId, prescriptionText);
+                : new Prescription(appointmentId, prescriptionText);
 
         try {
-            Result result = consultationService.completeVisit(currentAppointmentId, consultation, prescription);
+            common.Result result = consultationService.completeVisit(
+                    appointmentId, consultation, prescription);
             if (result.isSuccess()) {
                 view.setStatusMessage("Visit completed successfully.", false);
                 view.clearForm();
@@ -67,8 +68,9 @@ public class ConsultationPresenter {
             } else {
                 view.setStatusMessage(result.getMessage(), true);
             }
-        } catch (RuntimeException ex) {
-            view.setStatusMessage(ex.getMessage() == null ? "Could not complete this visit." : ex.getMessage(), true);
+        } catch (RuntimeException exception) {
+            view.setStatusMessage(exception.getMessage() == null
+                    ? "Could not complete this visit." : exception.getMessage(), true);
         }
     }
 }

@@ -1,62 +1,53 @@
 package security;
 
+import common.NamedValue;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import static security.Permission.*;
 
 
-public enum Role {
+public final class Role extends NamedValue {
 
-    ADMINISTRATOR("Administrator",
-            USER_MANAGE, SYSTEM_CONFIGURE, DOCTOR_MANAGE, DEPARTMENT_MANAGE, DOCTOR_VIEW,
-            PATIENT_VIEW, APPOINTMENT_VIEW, QUEUE_VIEW, CONSULTATION_VIEW, PRESCRIPTION_VIEW,
-            INVENTORY_VIEW, INVOICE_VIEW, DASHBOARD_VIEW, REPORT_VIEW, BILLING_REPORT_VIEW),
+    public static final Role ADMINISTRATOR =
+            new Role("ADMINISTRATOR", "Administrator", Permission.values());
 
-    RECEPTIONIST("Receptionist",
+    public static final Role RECEPTIONIST = new Role("RECEPTIONIST", "Receptionist",
             PATIENT_VIEW, PATIENT_REGISTER, PATIENT_EDIT, DOCTOR_VIEW,
             APPOINTMENT_VIEW, APPOINTMENT_BOOK, APPOINTMENT_RESCHEDULE, APPOINTMENT_CANCEL,
-            APPOINTMENT_MARK_NO_SHOW, CHECK_IN, QUEUE_VIEW, QUEUE_MANAGE, DASHBOARD_VIEW),
+            APPOINTMENT_MARK_NO_SHOW, CHECK_IN, QUEUE_VIEW, QUEUE_MANAGE, DASHBOARD_VIEW);
 
-    DOCTOR("Doctor",
-            PATIENT_VIEW, DOCTOR_VIEW, APPOINTMENT_VIEW, QUEUE_VIEW, QUEUE_CALL_NEXT,
-            CONSULTATION_VIEW, CONSULTATION_RECORD, TEST_REQUEST, PRESCRIPTION_CREATE,
-            PRESCRIPTION_VIEW, INVENTORY_VIEW, VISIT_COMPLETE, DASHBOARD_VIEW),
+    public static final Role DOCTOR = new Role("DOCTOR", "Doctor",
+            include(RECEPTIONIST.permissions(), QUEUE_CALL_NEXT, CONSULTATION_VIEW,
+                    CONSULTATION_RECORD, TEST_REQUEST, PRESCRIPTION_CREATE,
+                    PRESCRIPTION_VIEW, INVENTORY_VIEW, VISIT_COMPLETE, DASHBOARD_VIEW));
 
-    PHARMACIST("Pharmacist",
+    public static final Role PHARMACIST = new Role("PHARMACIST", "Pharmacist",
             PATIENT_VIEW, PRESCRIPTION_VIEW, MEDICATION_DISPENSE, INVENTORY_VIEW,
-            INVENTORY_MANAGE, DASHBOARD_VIEW),
+            INVENTORY_MANAGE, DASHBOARD_VIEW);
 
-    ACCOUNTANT("Accountant",
+    public static final Role ACCOUNTANT = new Role("ACCOUNTANT", "Accountant",
             PATIENT_VIEW, APPOINTMENT_VIEW, INVOICE_VIEW, INVOICE_CREATE, PAYMENT_RECORD,
             BILLING_REPORT_VIEW, DASHBOARD_VIEW);
 
+    private static final Role[] VALUES = {ADMINISTRATOR, RECEPTIONIST, DOCTOR, PHARMACIST, ACCOUNTANT};
+
     private final String displayName;
     private final Permission[] permissions;
-    private final boolean[] allowed;
 
-    Role(String displayName, Permission first, Permission... rest) {
+    private Role(String name, String displayName, Permission... permissions) {
+        super(name);
         this.displayName = displayName;
-        Permission[] allPermissions = Permission.values();
-        boolean[] flags = new boolean[allPermissions.length];
-        flags[first.ordinal()] = true;
-        if (rest != null) {
-            for (Permission permission : rest) {
-                flags[permission.ordinal()] = true;
-            }
-        }
-        int count = 0;
-        for (boolean flag : flags) {
-            if (flag) {
-                count++;
-            }
-        }
-        Permission[] unique = new Permission[count];
-        int idx = 0;
-        for (Permission permission : allPermissions) {
-            if (flags[permission.ordinal()]) {
-                unique[idx++] = permission;
-            }
-        }
-        this.permissions = unique;
-        this.allowed = flags;
+        this.permissions = permissions.clone();
+    }
+
+    public static Role[] values() {
+        return VALUES.clone();
+    }
+
+    public static Role valueOf(String name) {
+        return (Role) NamedValue.valueOf(name, VALUES, "Role");
     }
 
     public String displayName() {
@@ -68,6 +59,22 @@ public enum Role {
     }
 
     public boolean can(Permission permission) {
-        return permission != null && allowed[permission.ordinal()];
+        if (permission == null) {
+            return false;
+        }
+        for (Permission granted : permissions) {
+            if (granted.equals(permission)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Permission[] include(Permission[] existing, Permission... additional) {
+        List<Permission> permissions = new ArrayList<>(List.of(existing));
+        for (Permission permission : additional) {
+            if (!permissions.contains(permission)) permissions.add(permission);
+        }
+        return permissions.toArray(new Permission[0]);
     }
 }

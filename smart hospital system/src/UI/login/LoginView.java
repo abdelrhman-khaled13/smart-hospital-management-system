@@ -1,4 +1,4 @@
-package UI.screen.login;
+package UI.login;
 
 public interface LoginView {
     String getUsername();

@@ -68,7 +68,6 @@ public class VisitWorkflowFacade {
                 try {
                     Result appointmentResult = appointmentService.getById(appointmentId);
                     if (appointmentResult.isFailure()) throw new WorkflowAbortException(appointmentResult);
-                    Appointment appointment = (Appointment) appointmentResult.getValue();
                     Result savedConsult = consultationService.save(toDraft(consultation));
                     if (savedConsult.isFailure()) throw new WorkflowAbortException(savedConsult);
                     String consultationId = savedConsult.getValue() instanceof ConsultationRecord

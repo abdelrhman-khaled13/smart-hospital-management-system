@@ -27,7 +27,7 @@ public class PharmacyPanel extends JPanel implements PharmacyView {
         }
     };
     private final JTable inventoryTable = new JTable(tableModel);
-    private final TableRowSorter sorter = new TableRowSorter(tableModel);
+    private final TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(tableModel);
 
     private final JTextField searchField = new JTextField(18);
     private final JTextField prescriptionIdField = new JTextField(12);

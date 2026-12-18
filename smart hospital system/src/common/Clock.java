@@ -32,7 +32,7 @@ public interface Clock {
     }
 
     final class Manual implements Clock {
-        private volatile LocalDateTime current;
+        private LocalDateTime current;
 
         private Manual(LocalDateTime start) {
             this.current = Objects.requireNonNull(start, "start");

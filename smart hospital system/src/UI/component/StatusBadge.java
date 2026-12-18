@@ -1,6 +1,7 @@
 package UI.component;
 
 import UI.theme.Theme;
+import common.NamedValue;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
@@ -14,17 +15,18 @@ import java.util.Locale;
 public final class StatusBadge extends JLabel {
 
     
-    public enum Kind {
-        SUCCESS(new Color(0xE3F5EC), new Color(0x1F7A4F)),
-        WARNING(new Color(0xFFF1DC), new Color(0xB86A0B)),
-        DANGER(new Color(0xFCE6E5), new Color(0xB3322E)),
-        INFO(new Color(0xE2EEFB), new Color(0x1D5FA8)),
-        NEUTRAL(new Color(0xECEFF3), new Color(0x4F5F73));
+    public static final class Kind extends NamedValue {
+        public static final Kind SUCCESS = new Kind("SUCCESS", new Color(0xE3F5EC), new Color(0x1F7A4F));
+        public static final Kind WARNING = new Kind("WARNING", new Color(0xFFF1DC), new Color(0xB86A0B));
+        public static final Kind DANGER = new Kind("DANGER", new Color(0xFCE6E5), new Color(0xB3322E));
+        public static final Kind INFO = new Kind("INFO", new Color(0xE2EEFB), new Color(0x1D5FA8));
+        public static final Kind NEUTRAL = new Kind("NEUTRAL", new Color(0xECEFF3), new Color(0x4F5F73));
 
         private final Color background;
         private final Color foreground;
 
-        Kind(Color background, Color foreground) {
+        private Kind(String name, Color background, Color foreground) {
+            super(name);
             this.background = background;
             this.foreground = foreground;
         }

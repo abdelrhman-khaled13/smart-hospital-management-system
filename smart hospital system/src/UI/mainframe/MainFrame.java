@@ -11,15 +11,15 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
 import javax.swing.JButton;
 
 
 public final class MainFrame extends JFrame {
+    @FunctionalInterface
+    public interface SignOutAction {
+        void run();
+    }
 
     private static final String CARD_LOGIN = "login";
     private static final String CARD_APP = "app";
@@ -31,12 +31,11 @@ public final class MainFrame extends JFrame {
 
     private final JLabel screenTitle = Theme.titleLabel(" ");
     private final JLabel screenSubtitle = Theme.mutedLabel(" ");
-    private final OnlineIndicator onlineIndicator = new OnlineIndicator();
     private final JLabel userName = new JLabel(" ");
     private final JLabel userRole = new JLabel(" ");
     private final JButton signOutButton = Theme.secondaryButton("Sign out");
 
-    private Runnable onSignOut = () -> { };
+    private SignOutAction onSignOut = () -> { };
 
     public MainFrame(String applicationName) {
         super(applicationName);
@@ -94,13 +93,24 @@ public final class MainFrame extends JFrame {
     }
 
     
-    public void setOnSignOut(Runnable action) {
+    public void setOnSignOut(SignOutAction action) {
         this.onSignOut = action == null ? () -> { } : action;
     }
 
-    
-    public void setOnline(boolean online) {
-        onlineIndicator.setOnline(online);
+    public static void showStartupError(String message) {
+        javax.swing.JOptionPane.showMessageDialog(
+                null,
+                message == null ? "The hospital system could not be initialized." : message,
+                "Startup failed",
+                javax.swing.JOptionPane.ERROR_MESSAGE);
+    }
+
+    public void showStorageWarnings(String[] warnings) {
+        javax.swing.JOptionPane.showMessageDialog(
+                this,
+                String.join("\n", warnings),
+                "Data recovery notice",
+                javax.swing.JOptionPane.WARNING_MESSAGE);
     }
 
     // ---- layout ----
@@ -120,7 +130,6 @@ public final class MainFrame extends JFrame {
         titles.add(screenTitle);
         titles.add(screenSubtitle);
         header.add(titles, BorderLayout.WEST);
-        header.add(onlineIndicator, BorderLayout.EAST);
 
         JComponent content = navigator.contentComponent();
         content.setBorder(BorderFactory.createEmptyBorder(Theme.SPACE_MD, Theme.SPACE_LG, Theme.SPACE_LG, Theme.SPACE_LG));
@@ -175,39 +184,4 @@ public final class MainFrame extends JFrame {
         return sidebar;
     }
 
-    
-    private static final class OnlineIndicator extends JPanel {
-        private boolean online = true;
-
-        OnlineIndicator() {
-            setOpaque(false);
-            setPreferredSize(new Dimension(92, 28));
-            getAccessibleContext().setAccessibleName("Connection status: Online");
-        }
-
-        void setOnline(boolean online) {
-            this.online = online;
-            getAccessibleContext().setAccessibleName("Connection status: " + (online ? "Online" : "Offline"));
-            repaint();
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            try {
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-                Color dot = online ? Theme.GREEN : Theme.RED;
-                g2.setColor(new Color(0xEEF3F8));
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, getHeight(), getHeight());
-                g2.setColor(dot);
-                g2.fillOval(12, getHeight() / 2 - 4, 8, 8);
-                g2.setFont(Theme.FONT_SMALL.deriveFont(java.awt.Font.BOLD));
-                g2.setColor(dot);
-                g2.drawString(online ? "Online" : "Offline", 28, getHeight() / 2 + 4);
-            } finally {
-                g2.dispose();
-            }
-        }
-    }
 }

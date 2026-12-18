@@ -4,6 +4,7 @@ import common.ErrorCode;
 import common.IdGenerator;
 import common.Result;
 import common.StorageException;
+import data.Entity;
 import data.Store;
 import data.UnitOfWork;
 import domain.people.Doctor;
@@ -68,8 +69,8 @@ public final class DoctorServiceImpl implements DoctorService {
     @Override public Result search(DoctorQuery query) {
         DoctorQuery actual = query == null ? DoctorQuery.all() : query;
         String text = actual.text().toLowerCase();
-        List found = new ArrayList();
-        for (Object value : doctors.findAll()) {
+        List<Doctor> found = new ArrayList<>();
+        for (Entity value : doctors.findAll()) {
             Doctor doctor = (Doctor) value;
             if (actual.status() == ActiveFilter.ACTIVE && !doctor.isActive()) continue;
             if (actual.status() == ActiveFilter.INACTIVE && doctor.isActive()) continue;
@@ -119,23 +120,23 @@ public final class DoctorServiceImpl implements DoctorService {
 
     private Doctor findDoctor(String id) {
         if (blank(id)) return null;
-        Optional found = doctors.findById(id.trim());
+        Optional<Entity> found = doctors.findById(id.trim());
         return found.isPresent() ? (Doctor) found.get() : null;
     }
     private Department findDepartment(String id) {
         if (blank(id)) return null;
-        Optional found = departments.findById(id.trim());
+        Optional<Entity> found = departments.findById(id.trim());
         return found.isPresent() ? (Department) found.get() : null;
     }
     private Doctor findPhone(String phone, String exceptId) {
-        for (Object value : doctors.findAll()) {
+        for (Entity value : doctors.findAll()) {
             Doctor doctor = (Doctor) value;
             if (!doctor.getId().equals(exceptId) && doctor.getPhone().equalsIgnoreCase(phone.trim())) return doctor;
         }
         return null;
     }
     private Department findDepartmentByName(String name, String exceptId) {
-        for (Object value : departments.findAll()) {
+        for (Entity value : departments.findAll()) {
             Department d = (Department) value;
             if (!d.getId().equals(exceptId) && d.getName().equalsIgnoreCase(name.trim())) return d;
         }

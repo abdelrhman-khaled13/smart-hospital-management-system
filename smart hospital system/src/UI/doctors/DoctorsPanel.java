@@ -1,4 +1,4 @@
-package UI.screen.doctors;
+package UI.doctors;
 
 import domain.people.Doctor;
 import domain.scheduling.Department;
@@ -53,18 +53,16 @@ public class DoctorsPanel extends JPanel implements DoctorsView {
     @Override public String getDepartmentName() { return deptName.getText().trim(); }
 
     @Override
-    public void showDoctors(List doctors) {
+    public void showDoctors(List<Doctor> doctors) {
         doctorModel.setRowCount(0);
-        for (Object value : doctors) {
-            Doctor d = (Doctor) value;
+        for (Doctor d : doctors) {
             doctorModel.addRow(new Object[]{d.getId(), d.getName(), d.getSpecialty(), d.getDepartmentId(), d.getConsultationFee(), d.isActive()});
         }
     }
     @Override
-    public void showDepartments(List departments) {
+    public void showDepartments(List<Department> departments) {
         deptModel.setRowCount(0);
-        for (Object value : departments) {
-            Department d = (Department) value;
+        for (Department d : departments) {
             deptModel.addRow(new Object[]{d.getId(), d.getName(), d.isActive()});
         }
     }

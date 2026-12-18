@@ -39,8 +39,8 @@ public final class FormField extends JPanel {
         normalBorder = BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Theme.BORDER),
                 BorderFactory.createEmptyBorder(5, 8, 5, 8));
-        if (input instanceof JTextComponent || input instanceof JComboBox) {
-            input.setBorder(input instanceof JComboBox ? BorderFactory.createLineBorder(Theme.BORDER) : normalBorder);
+        if (input instanceof JTextComponent || input instanceof JComboBox<?>) {
+            input.setBorder(input instanceof JComboBox<?> ? BorderFactory.createLineBorder(Theme.BORDER) : normalBorder);
         }
 
         errorLabel.setFont(Theme.FONT_SMALL);
@@ -59,7 +59,7 @@ public final class FormField extends JPanel {
     }
 
     public static FormField combo(String label, Object... items) {
-        return new FormField(label, new JComboBox(items));
+        return new FormField(label, new JComboBox<>(items));
     }
 
     
@@ -78,7 +78,7 @@ public final class FormField extends JPanel {
         if (input instanceof JTextComponent text) {
             return text.getText().trim();
         }
-        if (input instanceof JComboBox combo) {
+        if (input instanceof JComboBox<?> combo) {
             Object selected = combo.getSelectedItem();
             return selected == null ? "" : selected.toString().trim();
         }
@@ -88,7 +88,7 @@ public final class FormField extends JPanel {
     public void setValue(String value) {
         if (input instanceof JTextComponent text) {
             text.setText(value == null ? "" : value);
-        } else if (input instanceof JComboBox combo) {
+        } else if (input instanceof JComboBox<?> combo) {
             combo.setSelectedItem(value);
         }
     }
@@ -107,7 +107,7 @@ public final class FormField extends JPanel {
 
     public void clearError() {
         errorLabel.setText(" ");
-        input.setBorder(input instanceof JComboBox ? BorderFactory.createLineBorder(Theme.BORDER) : normalBorder);
+        input.setBorder(input instanceof JComboBox<?> ? BorderFactory.createLineBorder(Theme.BORDER) : normalBorder);
         input.getAccessibleContext().setAccessibleDescription(null);
     }
 

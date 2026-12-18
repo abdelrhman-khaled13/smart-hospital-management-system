@@ -22,19 +22,18 @@ public final class Csv {
     }
 
     
-    public static String format(List rows) {
+    public static String format(List<String[]> rows) {
         StringBuilder sb = new StringBuilder();
-        for (Object value : rows) {
-            String[] row = (String[]) value;
+        for (String[] row : rows) {
             sb.append(formatRow(row)).append('\n');
         }
         return sb.toString();
     }
 
   
-    public static List parse(String content) {
-        List rows = new ArrayList();
-        List row = new ArrayList();
+    public static List<String[]> parse(String content) {
+        List<String[]> rows = new ArrayList<>();
+        List<String> row = new ArrayList<>();
         StringBuilder field = new StringBuilder();
         boolean inQuotes = false;
         int n = content.length();

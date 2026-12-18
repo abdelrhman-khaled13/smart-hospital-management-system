@@ -5,6 +5,7 @@ import common.IdGenerator;
 import common.Money;
 import common.Result;
 import common.StorageException;
+import data.Entity;
 import data.Store;
 import data.UnitOfWork;
 import domain.billing.InvoiceStatus;
@@ -50,7 +51,7 @@ public final class BillingServiceImpl implements BillingService {
         this.doctors = doctors; this.unitOfWork = unitOfWork; this.events = events; this.ids = ids;
     }
 
-    @Override public synchronized Result createInvoice(InvoiceRequest request) throws StorageException {
+    @Override public Result createInvoice(InvoiceRequest request) throws StorageException {
         if (request == null || request.appointmentId() == null || request.appointmentId().isBlank())
             return Result.fail(ErrorCode.VALIDATION_FAILED, "Appointment id is required to create an invoice.");
         Appointment appointment = findAppointment(request.appointmentId());
@@ -62,7 +63,7 @@ public final class BillingServiceImpl implements BillingService {
                 return Result.fail(ErrorCode.DUPLICATE_ENTRY, "This appointment already has an invoice.");
         }
 
-        List newItems = new ArrayList();
+        List<StoredRow> newItems = new ArrayList<>();
         Doctor doctor = findDoctor(appointment.getDoctorId());
         if (doctor != null && doctor.getConsultationFee() != null && doctor.getConsultationFee().isPositive())
             newItems.add(newItem("Consultation fee", 1, doctor.getConsultationFee()));
@@ -81,7 +82,7 @@ public final class BillingServiceImpl implements BillingService {
 
         String invoiceId = ids.next("INV");
         for (int i = 0; i < newItems.size(); i++) {
-            StoredRow item = (StoredRow) newItems.get(i);
+            StoredRow item = newItems.get(i);
             newItems.set(i, new StoredRow(ids.next("ITM"), invoiceId, item.get(2), item.get(3), item.get(4), item.get(5)));
         }
         StoredRow invoice = new StoredRow(invoiceId, appointment.getId(), appointment.getPatientId(), subtotal.toPlainString(),
@@ -94,7 +95,7 @@ public final class BillingServiceImpl implements BillingService {
         return Result.ok(snapshot(invoice));
     }
 
-    @Override public synchronized Result addItem(String invoiceId, InvoiceItemDraft draft) throws StorageException {
+    @Override public Result addItem(String invoiceId, InvoiceItemDraft draft) throws StorageException {
         StoredRow invoice = findInvoice(invoiceId);
         if (invoice == null) return Result.fail(ErrorCode.NOT_FOUND, "Invoice was not found.");
         if (InvoiceStatus.PAID.name().equals(invoice.get(7))) return Result.fail(ErrorCode.INVALID_STATE_TRANSITION, "A paid invoice cannot be changed.");
@@ -112,7 +113,7 @@ public final class BillingServiceImpl implements BillingService {
         return Result.ok(snapshot(updated));
     }
 
-    @Override public synchronized Result applyDiscount(String invoiceId, Money discount) throws StorageException {
+    @Override public Result applyDiscount(String invoiceId, Money discount) throws StorageException {
         StoredRow invoice = findInvoice(invoiceId);
         if (invoice == null) return Result.fail(ErrorCode.NOT_FOUND, "Invoice was not found.");
         if (InvoiceStatus.PAID.name().equals(invoice.get(7))) return Result.fail(ErrorCode.INVALID_STATE_TRANSITION, "A paid invoice cannot be changed.");
@@ -127,7 +128,7 @@ public final class BillingServiceImpl implements BillingService {
         return Result.ok(snapshot(updated));
     }
 
-    @Override public synchronized Result recordPayment(PaymentRequest request) throws StorageException {
+    @Override public Result recordPayment(PaymentRequest request) throws StorageException {
         if (request == null || request.invoiceId() == null || request.invoiceId().isBlank()
                 || request.amount() == null || request.method() == null)
             return Result.fail(ErrorCode.VALIDATION_FAILED, "Invoice, amount and payment method are required.");
@@ -156,7 +157,7 @@ public final class BillingServiceImpl implements BillingService {
 
     @Override public Result invoicesForPatient(String patientId) {
         if (patientId == null || patientId.isBlank()) return Result.fail(ErrorCode.VALIDATION_FAILED, "Patient id is required.");
-        List result = new ArrayList();
+        List<InvoiceSnapshot> result = new ArrayList<>();
         for (Object value : invoices.findAll()) {
             StoredRow row = (StoredRow) value;
             if (patientId.equals(row.get(2))) result.add(snapshot(row));
@@ -168,7 +169,7 @@ public final class BillingServiceImpl implements BillingService {
         InvoiceQuery actual = query == null ? InvoiceQuery.all() : query;
         if (actual.from() != null && actual.to() != null && actual.from().isAfter(actual.to()))
             return Result.fail(ErrorCode.VALIDATION_FAILED, "Start date must not be after end date.");
-        List result = new ArrayList();
+        List<InvoiceSnapshot> result = new ArrayList<>();
         for (Object value : invoices.findAll()) {
             StoredRow row = (StoredRow) value;
             if (actual.patientId() != null && !actual.patientId().equals(row.get(2))) continue;
@@ -183,7 +184,7 @@ public final class BillingServiceImpl implements BillingService {
 
     @Override public Result paymentHistory(String invoiceId) {
         if (findInvoice(invoiceId) == null) return Result.fail(ErrorCode.NOT_FOUND, "Invoice was not found.");
-        List result = new ArrayList();
+        List<PaymentView> result = new ArrayList<>();
         for (Object value : payments.findAll()) {
             StoredRow row = (StoredRow) value;
             if (invoiceId.equals(row.get(1))) result.add(toPayment(row));
@@ -202,14 +203,13 @@ public final class BillingServiceImpl implements BillingService {
     }
 
     private InvoiceSnapshot snapshot(StoredRow row) {
-        List found = new ArrayList();
+        List<InvoiceItemView> found = new ArrayList<>();
         for (Object value : items.findAll()) {
             StoredRow item = (StoredRow) value;
             if (row.getId().equals(item.get(1))) found.add(new InvoiceItemView(item.getId(), item.get(2),
                     intValue(item.get(3)), money(item.get(4)), money(item.get(5))));
         }
-        InvoiceItemView[] itemViews = new InvoiceItemView[found.size()];
-        found.toArray(itemViews);
+        InvoiceItemView[] itemViews = found.toArray(new InvoiceItemView[0]);
         return new InvoiceSnapshot(row.getId(), row.get(1), row.get(2), InvoiceStatus.valueOf(row.get(7)),
                 money(row.get(3)), money(row.get(4)), money(row.get(5)), money(row.get(6)),
                 LocalDateTime.parse(row.get(8)), itemViews);
@@ -228,22 +228,22 @@ public final class BillingServiceImpl implements BillingService {
         catch (ArithmeticException e) { return "Invoice item amount is outside the supported range."; }
         return null;
     }
-    private Money sumItems(List rows) {
+    private Money sumItems(List<StoredRow> rows) {
         Money subtotal = Money.ZERO;
-        for (Object value : rows) subtotal = subtotal.add(money(((StoredRow) value).get(5)));
+        for (StoredRow row : rows) subtotal = subtotal.add(money(row.get(5)));
         return subtotal;
     }
     private StoredRow findInvoice(String id) {
         if (id == null || id.isBlank()) return null;
-        Optional value = invoices.findById(id.trim());
+        Optional<Entity> value = invoices.findById(id.trim());
         return value.isPresent() ? (StoredRow) value.get() : null;
     }
     private Appointment findAppointment(String id) {
-        Optional value = appointments.findById(id.trim());
+        Optional<Entity> value = appointments.findById(id.trim());
         return value.isPresent() ? (Appointment) value.get() : null;
     }
     private Doctor findDoctor(String id) {
-        Optional value = doctors.findById(id);
+        Optional<Entity> value = doctors.findById(id);
         return value.isPresent() ? (Doctor) value.get() : null;
     }
     private static InvoiceStatus status(Money total, Money paid) {

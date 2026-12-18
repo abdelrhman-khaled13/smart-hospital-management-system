@@ -59,7 +59,7 @@ public final class Theme {
     }
 
     
-    public static synchronized void install() {
+    public static void install() {
         if (installed) {
             return;
         }

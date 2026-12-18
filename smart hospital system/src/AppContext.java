@@ -9,6 +9,7 @@ import data.codecs.DepartmentCodec;
 import data.codecs.DoctorCodec;
 import data.codecs.PatientCodec;
 import data.codecs.QueueEntryCodec;
+import data.codecs.UserAccountCodec;
 import security.Role;
 import security.SecuredAppointmentService;
 import security.SecuredDashboardService;
@@ -22,18 +23,18 @@ import security.SecuredPharmacyService;
 import security.SecuredBillingService;
 import security.SecuredReportService;
 import UI.mainframe.Navigator;
-import UI.screen.appointments.AppointmentsPanel;
-import UI.screen.appointments.AppointmentsPresenter;
-import UI.screen.dashboard.DashboardPanel;
-import UI.screen.dashboard.DashboardPresenter;
-import UI.screen.doctors.DoctorsPanel;
-import UI.screen.doctors.DoctorsPresenter;
-import UI.screen.patients.PatientsPanel;
-import UI.screen.patients.PatientsPresenter;
-import UI.screen.queue.QueuePanel;
-import UI.screen.queue.QueuePresenter;
-import UI.screen.users.UsersPanel;
-import UI.screen.users.UsersPresenter;
+import UI.appointments.AppointmentsPanel;
+import UI.appointments.AppointmentsPresenter;
+import UI.dashboard.DashboardPanel;
+import UI.dashboard.DashboardPresenter;
+import UI.doctors.DoctorsPanel;
+import UI.doctors.DoctorsPresenter;
+import UI.patients.PatientsPanel;
+import UI.patients.PatientsPresenter;
+import UI.queue.QueuePanel;
+import UI.queue.QueuePresenter;
+import UI.users.UsersPanel;
+import UI.users.UsersPresenter;
 import UI.consultation.ConsultationPanel;
 import UI.consultation.ConsultationPresenter;
 import UI.pharmacy.PharmacyPanel;
@@ -51,13 +52,15 @@ import service.impl.PatientServiceImpl;
 import service.impl.PharmacyServiceImpl;
 import service.impl.QueueServiceImpl;
 import service.impl.ReportServiceImpl;
+import service.impl.UserAccountRepositoryImpl;
+import service.UserAccountRepository;
 import service.rules.BookingRuleChain;
 import service.rules.PriorityFifoPolicy;
 import workflow.VisitWorkflowFacade;
 import common.Result;
 import domain.people.Patient;
+import common.StorageException;
 import domain.scheduling.Appointment;
-import java.nio.file.Path;
 
 
 public final class AppContext {
@@ -65,6 +68,7 @@ public final class AppContext {
     private final ActivityLog activityLog;
     private final AuthorizationGuard authorizationGuard;
     private final AuthService authService;
+    private final Store userStore;
     private final Store patientStore;
     private final Store doctorStore;
     private final Store departmentStore;
@@ -90,12 +94,13 @@ public final class AppContext {
     private final SecuredBillingService billingService;
     private final SecuredReportService reportService;
 
-    public AppContext() {
+    public AppContext() throws StorageException {
+        data.FileLogging.initialize();
         eventBus = new EventBus();
         activityLog = ActivityLog.attachTo(eventBus, 200);
         authorizationGuard = new AuthorizationGuard();
-        authService = new AuthService(authorizationGuard);
         ids = new IdGenerator();
+        userStore = store("users", "users.csv", new UserAccountCodec());
         patientStore = store("patients", "patients.csv", new PatientCodec());
         doctorStore = store("doctors", "doctors.csv", new DoctorCodec());
         departmentStore = store("departments", "departments.csv", new DepartmentCodec());
@@ -109,9 +114,11 @@ public final class AppContext {
         invoiceStore = store("invoices", "invoices.csv", BillingServiceImpl.INVOICE_CODEC);
         invoiceItemStore = store("invoice items", "invoice-items.csv", BillingServiceImpl.ITEM_CODEC);
         paymentStore = store("payments", "payments.csv", BillingServiceImpl.PAYMENT_CODEC);
-        unitOfWork = new UnitOfWork(patientStore, doctorStore, departmentStore, appointmentStore, queueStore,
+        unitOfWork = new UnitOfWork(userStore, patientStore, doctorStore, departmentStore, appointmentStore, queueStore,
                 consultationStore, testStore, medicationStore, prescriptionStore, prescriptionItemStore,
                 invoiceStore, invoiceItemStore, paymentStore);
+        UserAccountRepository userAccounts = new UserAccountRepositoryImpl(userStore, unitOfWork);
+        authService = new AuthService(authorizationGuard, userAccounts);
         ids.sync("PAT", patientStore.count()); ids.sync("DOC", doctorStore.count());
         ids.sync("DEP", departmentStore.count()); ids.sync("APT", appointmentStore.count());
         ids.sync("CON", consultationStore.count()); ids.sync("TST", testStore.count()); ids.sync("MED", medicationStore.count());
@@ -120,7 +127,7 @@ public final class AppContext {
         PatientServiceImpl patients = new PatientServiceImpl(patientStore, unitOfWork, eventBus, ids);
         DoctorServiceImpl doctors = new DoctorServiceImpl(doctorStore, departmentStore, unitOfWork, ids);
         AppointmentServiceImpl appointments = new AppointmentServiceImpl(appointmentStore, patientStore, doctorStore,
-                departmentStore, unitOfWork, eventBus, ids, BookingRuleChain.standard(), Clock.system());
+                departmentStore, unitOfWork, eventBus, ids, BookingRuleChain.standard(Clock.system()));
         QueueServiceImpl queue = new QueueServiceImpl(queueStore, appointmentStore, appointments, unitOfWork,
                 eventBus, ids, new PriorityFifoPolicy());
         ConsultationServiceImpl consultations = new ConsultationServiceImpl(consultationStore, testStore, appointmentStore, unitOfWork, ids);
@@ -185,21 +192,33 @@ public final class AppContext {
             QueuePanel panel = new QueuePanel();
             QueuePresenter presenter = new QueuePresenter(panel, queueService);
             presenter.setOnConsultationRequested(appointmentId -> {
-                Result appointmentResult = appointmentService.getById(appointmentId);
-                if (!appointmentResult.isSuccess()) throw new IllegalStateException(appointmentResult.getMessage());
-                Appointment appointment = (Appointment) appointmentResult.getData();
-                Result patientResult = patientService.getById(appointment.getPatientId());
-                if (!patientResult.isSuccess()) throw new IllegalStateException(patientResult.getMessage());
-                Patient patient = (Patient) patientResult.getData();
-                String details = patient.getId() + " · " + patient.getPhone();
-                if (consultationPresenter[0] == null) {
-                    pendingAppointmentId[0] = appointmentId;
-                    pendingPatientName[0] = patient.getName();
-                    pendingPatientDetails[0] = details;
-                } else {
-                    consultationPresenter[0].loadVisit(appointmentId, patient.getName(), details, "", "");
+                try {
+                    Result appointmentResult = appointmentService.getById(appointmentId);
+                    if (!appointmentResult.isSuccess()) {
+                        panel.showError(appointmentResult.getMessage());
+                        return;
+                    }
+                    Appointment appointment = (Appointment) appointmentResult.getData();
+                    Result patientResult = patientService.getById(appointment.getPatientId());
+                    if (!patientResult.isSuccess()) {
+                        panel.showError(patientResult.getMessage());
+                        return;
+                    }
+                    Patient patient = (Patient) patientResult.getData();
+                    String details = patient.getId() + " · " + patient.getPhone();
+                    if (consultationPresenter[0] == null) {
+                        pendingAppointmentId[0] = appointmentId;
+                        pendingPatientName[0] = patient.getName();
+                        pendingPatientDetails[0] = details;
+                    } else {
+                        consultationPresenter[0].loadVisit(
+                                appointmentId, patient.getName(), details, "", "");
+                    }
+                    navigator.navigateTo("consultation");
+                } catch (RuntimeException exception) {
+                    panel.showError(exception.getMessage() == null
+                            ? "Could not load consultation details." : exception.getMessage());
                 }
-                navigator.navigateTo("consultation");
             });
             panel.setPresenter(presenter); presenter.load(); return panel;
         });
@@ -243,8 +262,7 @@ public final class AppContext {
     }
 
     private static Store store(String name, String file, data.codecs.RowCodec codec) {
-        Path data = Path.of("data");
-        return new Store(name, data.resolve(file), data.resolve("backup").resolve(file + ".bak"), codec);
+        return new Store(name, file, codec);
     }
 
     public EventBus eventBus() { return eventBus; }
@@ -263,12 +281,13 @@ public final class AppContext {
     public SecuredReportService reportService() { return reportService; }
 
     public String[] storageWarnings() {
-        Store[] stores = {patientStore, doctorStore, departmentStore, appointmentStore, queueStore, consultationStore,
+        Store[] stores = {userStore, patientStore, doctorStore, departmentStore, appointmentStore, queueStore, consultationStore,
                 testStore, medicationStore, prescriptionStore, prescriptionItemStore, invoiceStore, invoiceItemStore, paymentStore};
-        java.util.ArrayList warnings = new java.util.ArrayList();
+        java.util.List<String> warnings = new java.util.ArrayList<>();
         for (Store store : stores) if (store.getLoadWarning() != null) warnings.add(store.getLoadWarning());
         String[] result = new String[warnings.size()];
-        for (int i = 0; i < result.length; i++) result[i] = String.valueOf(warnings.get(i));
+        for (int i = 0; i < result.length; i++) result[i] = warnings.get(i);
         return result;
     }
+
 }

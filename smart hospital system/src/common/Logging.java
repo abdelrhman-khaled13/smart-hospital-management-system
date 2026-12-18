@@ -1,13 +1,10 @@
 package common;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.logging.ConsoleHandler;
-import java.util.logging.FileHandler;
 import java.util.logging.Formatter;
-import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
@@ -16,46 +13,18 @@ import java.util.logging.Logger;
 public final class Logging {
 
     private static final String ROOT_NAME = "careflow";
-    private static Handler fileHandler;
     private static boolean consoleConfigured;
 
     private Logging() {
     }
 
-    public static Logger get(Class owner) {
+    public static Logger get(Class<?> owner) {
         configureConsole();
         return Logger.getLogger(ROOT_NAME + "." + owner.getSimpleName());
     }
 
    
-    public static synchronized boolean initFileLogging(String path) {
-        configureConsole();
-        if (fileHandler != null) {
-            return true;
-        }
-        try {
-            FileHandler handler = new FileHandler(path, true);
-            handler.setFormatter(new LineFormatter());
-            handler.setLevel(Level.ALL);
-            Logger.getLogger(ROOT_NAME).addHandler(handler);
-            fileHandler = handler;
-            return true;
-        } catch (IOException | SecurityException | IllegalArgumentException e) {
-            Logger.getLogger(ROOT_NAME).log(Level.WARNING, "File logging unavailable, using console only: " + e.getMessage());
-            return false;
-        }
-    }
-
-    
-    public static synchronized void closeFileLogging() {
-        if (fileHandler != null) {
-            Logger.getLogger(ROOT_NAME).removeHandler(fileHandler);
-            fileHandler.close();
-            fileHandler = null;
-        }
-    }
-
-    private static synchronized void configureConsole() {
+    private static void configureConsole() {
         if (consoleConfigured) {
             return;
         }

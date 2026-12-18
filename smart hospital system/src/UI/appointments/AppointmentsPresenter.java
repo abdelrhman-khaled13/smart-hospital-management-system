@@ -1,12 +1,13 @@
-package UI.screen.appointments;
+package UI.appointments;
 
 import common.Result;
+import common.TypedLists;
+import common.StorageException;
 import domain.scheduling.Appointment;
 import domain.value.TimeSlot;
 import service.AppointmentService;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.List;
 
 public class AppointmentsPresenter {
     private final AppointmentsView view;
@@ -38,24 +39,31 @@ public class AppointmentsPresenter {
 
             Result result = service.book(appointment);
             if (result.isSuccess()) {
-                counter = counter + 1;
+                counter++;
                 view.showMessage("Appointment booked: " + ((Appointment) result.getData()).getId());
                 load();
             } else {
                 view.showError(result.getMessage());
             }
-        } catch (Exception ex) {
-            view.showError(ex.getMessage() == null ? "Invalid input. Use date yyyy-MM-dd and time HH:mm." : ex.getMessage());
+        } catch (StorageException exception) {
+            view.showError(message(exception, "Could not book the appointment."));
+        } catch (RuntimeException exception) {
+            view.showError(exception.getMessage() == null
+                    ? "Invalid input. Use date yyyy-MM-dd and time HH:mm." : exception.getMessage());
         }
     }
 
     public void load() {
         Result result = service.getAll();
         if (result.isSuccess()) {
-            view.showAppointments((List) result.getData());
+            view.showAppointments(TypedLists.copyOf(result.getData(), Appointment.class));
         } else {
             view.showError(result.getMessage());
         }
+    }
+
+    private static String message(Exception exception, String fallback) {
+        return exception.getMessage() == null ? fallback : exception.getMessage();
     }
 }
 

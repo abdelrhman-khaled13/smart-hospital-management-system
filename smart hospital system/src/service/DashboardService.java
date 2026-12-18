@@ -14,8 +14,8 @@ public interface DashboardService {
 
     Result recentActivity(int limit);
 
-    default java.util.Map getCounters() {
-        java.util.Map counters = new java.util.LinkedHashMap();
+    default java.util.Map<String, Integer> getCounters() {
+        java.util.Map<String, Integer> counters = new java.util.LinkedHashMap<>();
         Result result = snapshot(LocalDate.now());
         if (result.isSuccess() && result.getValue() instanceof service.dto.DashboardSnapshot) {
             service.dto.DashboardSnapshot snapshot = (service.dto.DashboardSnapshot) result.getValue();

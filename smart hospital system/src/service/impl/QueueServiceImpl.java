@@ -6,6 +6,7 @@ import common.Result;
 import common.StorageException;
 import data.Store;
 import data.UnitOfWork;
+import data.Entity;
 import domain.scheduling.Appointment;
 import domain.scheduling.AppointmentStatus;
 import domain.scheduling.Priority;
@@ -42,7 +43,7 @@ public final class QueueServiceImpl implements QueueService {
         for (Object item : queue.findAll()) nextToken = Math.max(nextToken, ((QueueEntry) item).getTokenNumber() + 1);
     }
 
-    @Override public synchronized Result checkIn(String appointmentId, Priority priority) throws StorageException {
+    @Override public Result checkIn(String appointmentId, Priority priority) throws StorageException {
         Appointment appointment = findAppointment(appointmentId);
         if (appointment == null) return Result.fail(ErrorCode.NOT_FOUND, "Appointment was not found.");
         if (appointment.getStatus() != AppointmentStatus.BOOKED) return Result.fail(ErrorCode.INVALID_STATE_TRANSITION, "Only booked appointments can check in.");
@@ -168,21 +169,19 @@ public final class QueueServiceImpl implements QueueService {
     }
 
     private QueueEntry[] ordered(String doctorId, String status) {
-        List found = new ArrayList();
-        for (Object value : queue.findAll()) {
+        List<QueueEntry> found = new ArrayList<>();
+        for (Entity value : queue.findAll()) {
             QueueEntry entry = (QueueEntry) value;
             if (status != null && !status.equals(entry.getStatus())) continue;
             if (doctorId != null && !doctorId.isBlank() && !doctorId.equals(entry.getDoctorId())) continue;
             found.add(entry);
         }
-        QueueEntry[] rows = new QueueEntry[found.size()];
-        for (int i = 0; i < rows.length; i++) rows[i] = (QueueEntry) found.get(i);
-        return policy.order(rows);
+        return policy.order(found.toArray(new QueueEntry[0]));
     }
-    private QueueEntry findEntry(String id) { if (id == null) return null; Optional f = queue.findById(id); return f.isPresent() ? (QueueEntry) f.get() : null; }
+    private QueueEntry findEntry(String id) { if (id == null) return null; Optional<Entity> f = queue.findById(id); return f.isPresent() ? (QueueEntry) f.get() : null; }
     private QueueEntry findForAppointment(String appointmentId) {
         if (appointmentId == null) return null;
-        for (Object value : queue.findAll()) { QueueEntry entry = (QueueEntry) value; if (appointmentId.equals(entry.getAppointmentId())) return entry; }
+        for (Entity value : queue.findAll()) { QueueEntry entry = (QueueEntry) value; if (appointmentId.equals(entry.getAppointmentId())) return entry; }
         return null;
     }
     private static QueueEntry copy(QueueEntry source) {
@@ -192,5 +191,5 @@ public final class QueueServiceImpl implements QueueService {
         copy.setStatus(source.getStatus()); copy.setCheckedInAt(source.getCheckedInAt());
         return copy;
     }
-    private Appointment findAppointment(String id) { if (id == null) return null; Optional f = appointments.findById(id); return f.isPresent() ? (Appointment) f.get() : null; }
+    private Appointment findAppointment(String id) { if (id == null) return null; Optional<Entity> f = appointments.findById(id); return f.isPresent() ? (Appointment) f.get() : null; }
 }

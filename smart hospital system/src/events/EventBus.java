@@ -16,10 +16,10 @@ public final class EventBus implements EventPublisher {
     }
 
     private static final class Registration {
-        private final Class type;
+        private final Class<? extends Event> type;
         private final EventListener handler;
 
-        Registration(Class type, EventListener handler) {
+        Registration(Class<? extends Event> type, EventListener handler) {
             this.type = type;
             this.handler = handler;
         }
@@ -46,26 +46,21 @@ public final class EventBus implements EventPublisher {
         }
     }
 
-    private volatile Registration[] registrations = new Registration[0];
-    private final ThreadLocal batch = new ThreadLocal();
+    private Registration[] registrations = new Registration[0];
+    private Batch batch;
 
 
-    public Subscription subscribe(Class type, EventListener handler) {
+    public Subscription subscribe(Class<? extends Event> type, EventListener handler) {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(handler, "handler");
-        if (!Event.class.isAssignableFrom(type)) {
-            throw new IllegalArgumentException("Subscribed type must implement Event: " + type.getName());
-        }
         final Registration registration = new Registration(type, handler);
-        synchronized (this) {
-            Registration[] updated = Arrays.copyOf(registrations, registrations.length + 1);
-            updated[registrations.length] = registration;
-            registrations = updated;
-        }
+        Registration[] updated = Arrays.copyOf(registrations, registrations.length + 1);
+        updated[registrations.length] = registration;
+        registrations = updated;
         return () -> remove(registration);
     }
 
-    private synchronized void remove(Registration target) {
+    private void remove(Registration target) {
         int index = -1;
         for (int i = 0; i < registrations.length; i++) {
             if (registrations[i] == target) {
@@ -85,7 +80,7 @@ public final class EventBus implements EventPublisher {
     @Override
     public void publish(Event event) {
         Objects.requireNonNull(event, "event");
-        Batch current = (Batch) batch.get();
+        Batch current = batch;
         if (current != null) {
             current.add(event);
         } else {
@@ -94,27 +89,27 @@ public final class EventBus implements EventPublisher {
     }
 
     public void beginBatch() {
-        Batch current = (Batch) batch.get();
+        Batch current = batch;
         if (current == null) {
             current = new Batch();
-            batch.set(current);
+            batch = current;
         }
         current.depth++;
     }
 
     public void commitBatch() {
-        Batch current = (Batch) batch.get();
+        Batch current = batch;
         if (current == null || --current.depth > 0) {
             return;
         }
-        batch.remove();
+        batch = null;
         for (int i = 0; i < current.size; i++) {
             dispatch(current.held[i]);
         }
     }
 
     public void discardBatch() {
-        batch.remove();
+        batch = null;
     }
 
     private void dispatch(Event event) {

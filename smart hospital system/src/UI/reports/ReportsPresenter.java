@@ -34,11 +34,12 @@ public class ReportsPresenter {
             }
             Result result = filterDate == null ? reportService.generateSummary()
                     : reportService.generate(ReportType.FINANCIAL_SUMMARY, filterDate, filterDate);
+            String header = (filterText == null || filterText.isBlank())
+                    ? "Report Summary (All Dates)\n"
+                    : "Report Summary (Filter: " + filterText + ")\n";
             if (result.isSuccess()) {
-                String summary = result.getValue() == null ? "No report data." : result.getValue().toString();
-                String header = (filterText == null || filterText.isBlank())
-                        ? "Report Summary (All Dates)\n"
-                        : "Report Summary (Filter: " + filterText + ")\n";
+                String summary = result.getValue() == null
+                        ? "No report data." : result.getValue().toString();
                 view.setReportOutput(header + summary);
                 loadMetrics();
                 view.setStatusMessage("Report generated.", false);
@@ -55,8 +56,12 @@ public class ReportsPresenter {
         Result result = dashboardService.snapshot(LocalDate.now());
         if (result.isSuccess() && result.getValue() instanceof DashboardSnapshot) {
             DashboardSnapshot snapshot = (DashboardSnapshot) result.getValue();
-            view.setMetrics(String.valueOf(snapshot.registeredPatients()), String.valueOf(snapshot.appointmentsToday()),
-                    String.valueOf(snapshot.completedConsultations()), snapshot.revenueToday().toString());
+            view.setMetrics(String.valueOf(snapshot.registeredPatients()),
+                    String.valueOf(snapshot.appointmentsToday()),
+                    String.valueOf(snapshot.completedConsultations()),
+                    snapshot.revenueToday().toString());
+        } else if (!result.isSuccess()) {
+            view.setStatusMessage(result.getMessage(), true);
         }
     }
 }

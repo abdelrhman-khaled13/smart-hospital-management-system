@@ -1,4 +1,4 @@
-package UI.screen.appointments;
+package UI.appointments;
 
 import domain.scheduling.Appointment;
 import javax.swing.*;
@@ -41,10 +41,9 @@ public class AppointmentsPanel extends JPanel implements AppointmentsView {
     @Override public String getStart() { return start.getText().trim(); }
     @Override public String getEnd() { return end.getText().trim(); }
 
-    @Override public void showAppointments(List appointments) {
+    @Override public void showAppointments(List<Appointment> appointments) {
         model.setRowCount(0);
-        for (Object value : appointments) {
-            Appointment a = (Appointment) value;
+        for (Appointment a : appointments) {
             model.addRow(new Object[]{a.getId(), a.getPatientId(), a.getDoctorId(),
                     a.getSlot().getDate(), a.getSlot().getStartTime(), a.getSlot().getEndTime(), a.getStatus()});
         }

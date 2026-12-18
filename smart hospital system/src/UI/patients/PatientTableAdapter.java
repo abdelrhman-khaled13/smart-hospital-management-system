@@ -1,4 +1,4 @@
-package UI.screen.patients;
+package UI.patients;
 
 import domain.people.Patient;
 

@@ -1,11 +1,12 @@
-package UI.screen.doctors;
+package UI.doctors;
 
-import common.Money;
 import common.Result;
+import common.Money;
+import common.TypedLists;
+import common.StorageException;
 import domain.people.Doctor;
 import domain.scheduling.Department;
 import service.DoctorService;
-import java.util.List;
 
 public class DoctorsPresenter {
     private final DoctorsView view;
@@ -26,8 +27,6 @@ public class DoctorsPresenter {
             String departmentId = view.getDepartmentId();
             String feeText = view.getFeeText();
 
-            double feeValue = Double.parseDouble(feeText);
-
             Doctor doctor = new Doctor();
             doctor.setId("D" + docCounter);
             doctor.setName(name);
@@ -39,12 +38,14 @@ public class DoctorsPresenter {
 
             Result result = service.addDoctor(doctor);
             if (result.isSuccess()) {
-                docCounter = docCounter + 1;
+                docCounter++;
                 view.showMessage("Doctor added.");
                 refresh();
             } else {
                 view.showError(result.getMessage());
             }
+        } catch (StorageException ex) {
+            view.showError(message(ex, "Could not add the doctor."));
         } catch (Exception ex) {
             view.showError(ex.getMessage() == null ? "Invalid doctor data. Please check the fields." : ex.getMessage());
         }
@@ -61,27 +62,36 @@ public class DoctorsPresenter {
 
             Result result = service.addDepartment(dep);
             if (result.isSuccess()) {
-                depCounter = depCounter + 1;
+                depCounter++;
                 view.showMessage("Department added.");
                 refresh();
             } else {
                 view.showError(result.getMessage());
             }
+        } catch (StorageException ex) {
+            view.showError(message(ex, "Could not add the department."));
         } catch (Exception ex) {
             view.showError(ex.getMessage() == null ? "Invalid department data." : ex.getMessage());
         }
     }
 
     public void refresh() {
-        Result doctorsResult = service.getAllDoctors();
-        if (doctorsResult.isSuccess()) {
-            view.showDoctors((List) doctorsResult.getData());
+        Result doctors = service.getAllDoctors();
+        if (doctors.isSuccess()) {
+            view.showDoctors(TypedLists.copyOf(doctors.getData(), Doctor.class));
+        } else {
+            view.showError(doctors.getMessage());
         }
+        Result departments = service.getAllDepartments();
+        if (departments.isSuccess()) {
+            view.showDepartments(TypedLists.copyOf(departments.getData(), Department.class));
+        } else {
+            view.showError(departments.getMessage());
+        }
+    }
 
-        Result depResult = service.getAllDepartments();
-        if (depResult.isSuccess()) {
-            view.showDepartments((List) depResult.getData());
-        }
+    private static String message(Exception exception, String fallback) {
+        return exception.getMessage() == null ? fallback : exception.getMessage();
     }
 }
 

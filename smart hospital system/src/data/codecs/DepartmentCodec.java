@@ -6,8 +6,8 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class DepartmentCodec implements RowCodec {
-    private static final List HEADER = Arrays.asList("id", "name", "description", "active");
-    @Override public List header() { return HEADER; }
+    private static final List<String> HEADER = Arrays.asList("id", "name", "description", "active");
+    @Override public List<String> header() { return HEADER; }
     @Override public String[] toRow(Entity entity) {
         Department d = (Department) entity;
         return new String[]{d.getId(), d.getName(), d.getDescription(), RowCodec.write(d.isActive())};

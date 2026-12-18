@@ -1,4 +1,4 @@
-package UI.screen.queue;
+package UI.queue;
 
 import domain.scheduling.QueueEntry;
 import javax.swing.*;
@@ -34,10 +34,9 @@ public class QueuePanel extends JPanel implements QueueView {
     public void setPresenter(QueuePresenter presenter) { this.presenter = presenter; }
     @Override public String getAppointmentId() { return appointmentId.getText().trim(); }
     @Override public String getDoctorId() { return doctorId.getText().trim(); }
-    @Override public void showQueue(List entries) {
+    @Override public void showQueue(List<QueueEntry> entries) {
         model.setRowCount(0);
-        for (Object value : entries) {
-            QueueEntry q = (QueueEntry) value;
+        for (QueueEntry q : entries) {
             model.addRow(new Object[]{q.getTokenNumber(), q.getAppointmentId(), q.getPatientId(), q.getDoctorId(), q.getPriority(), q.getStatus()});
         }
     }

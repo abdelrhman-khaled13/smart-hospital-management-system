@@ -1,4 +1,4 @@
-package UI.screen.patients;
+package UI.patients;
 
 import domain.people.Patient;
 import java.util.List;
@@ -10,7 +10,7 @@ public interface PatientsView {
     String getDobText();
     String getEmergencyContact();
     String getSearchKeyword();
-    void showPatients(List patients);
+    void showPatients(List<Patient> patients);
     void showMessage(String message);
     void showError(String message);
     void clearForm();

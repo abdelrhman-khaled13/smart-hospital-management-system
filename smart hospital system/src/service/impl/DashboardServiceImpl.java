@@ -3,13 +3,13 @@ package service.impl;
 import common.Money;
 import common.Result;
 import data.Store;
+import data.Entity;
 import domain.people.Doctor;
 import domain.people.Patient;
 import domain.scheduling.Appointment;
 import domain.scheduling.AppointmentStatus;
 import domain.scheduling.Department;
 import domain.scheduling.QueueEntry;
-import events.ActivityEntry;
 import events.ActivityLog;
 import service.DashboardService;
 import service.dto.DailyCount;
@@ -45,8 +45,8 @@ public final class DashboardServiceImpl implements DashboardService {
     @Override public Result snapshot(LocalDate date) {
         LocalDate day = date == null ? LocalDate.now() : date;
         int patientsToday = 0, appointmentsToday = 0, completed = 0, cancellations = 0, waiting = 0;
-        List patientIdsToday = new ArrayList();
-        for (Object value : appointments.findAll()) {
+        List<String> patientIdsToday = new ArrayList<>();
+        for (Entity value : appointments.findAll()) {
             Appointment appointment = (Appointment) value;
             if (appointment.getSlot() != null && day.equals(appointment.getSlot().getDate())) {
                 appointmentsToday++;
@@ -56,15 +56,15 @@ public final class DashboardServiceImpl implements DashboardService {
             }
         }
         patientsToday = patientIdsToday.size();
-        for (Object value : queue.findAll()) if ("WAITING".equals(((QueueEntry) value).getStatus())) waiting++;
+        for (Entity value : queue.findAll()) if ("WAITING".equals(((QueueEntry) value).getStatus())) waiting++;
         Money revenueToday = Money.ZERO;
-        if (payments != null) for (Object value : payments.findAll()) {
+        if (payments != null) for (Entity value : payments.findAll()) {
             service.impl.StoredRow payment = (service.impl.StoredRow) value;
             if (day.equals(java.time.LocalDateTime.parse(payment.get(4)).toLocalDate()))
                 revenueToday = revenueToday.add(Money.parse(payment.get(2)));
         }
         int lowStock = 0;
-        if (medications != null) for (Object value : medications.findAll()) {
+        if (medications != null) for (Entity value : medications.findAll()) {
             service.impl.StoredRow medication = (service.impl.StoredRow) value;
             if (Integer.parseInt(medication.get(3)) <= Integer.parseInt(medication.get(4))) lowStock++;
         }
@@ -74,8 +74,8 @@ public final class DashboardServiceImpl implements DashboardService {
 
     @Override public Result schedule(LocalDate date) {
         LocalDate day = date == null ? LocalDate.now() : date;
-        List rows = new ArrayList();
-        for (Object value : appointments.findAll()) {
+        List<ScheduleRow> rows = new ArrayList<>();
+        for (Entity value : appointments.findAll()) {
             Appointment appointment = (Appointment) value;
             if (appointment.getSlot() == null || !day.equals(appointment.getSlot().getDate())) continue;
             rows.add(new ScheduleRow(appointment.getSlot().getStart(), doctorName(appointment.getDoctorId()),
@@ -86,10 +86,10 @@ public final class DashboardServiceImpl implements DashboardService {
 
     @Override public Result weeklyOverview(LocalDate weekStart) {
         LocalDate start = weekStart == null ? LocalDate.now().with(WeekFields.ISO.dayOfWeek(), 1) : weekStart;
-        List counts = new ArrayList();
+        List<DailyCount> counts = new ArrayList<>();
         for (int day = 0; day < 7; day++) {
             LocalDate date = start.plusDays(day); int total = 0; int done = 0;
-            for (Object value : appointments.findAll()) {
+            for (Entity value : appointments.findAll()) {
                 Appointment appointment = (Appointment) value;
                 if (appointment.getSlot() != null && date.equals(appointment.getSlot().getDate())) {
                     total++;
@@ -107,13 +107,13 @@ public final class DashboardServiceImpl implements DashboardService {
     }
 
     private String patientName(String id) {
-        Optional found = patients.findById(id); return found.isPresent() ? ((Patient) found.get()).getName() : id;
+        Optional<Entity> found = patients.findById(id); return found.isPresent() ? ((Patient) found.get()).getName() : id;
     }
     private String doctorName(String id) {
-        Optional found = doctors.findById(id); return found.isPresent() ? ((Doctor) found.get()).getName() : id;
+        Optional<Entity> found = doctors.findById(id); return found.isPresent() ? ((Doctor) found.get()).getName() : id;
     }
     private String departmentName(String id) {
         if (id == null || id.isBlank()) return "";
-        Optional found = departments.findById(id); return found.isPresent() ? ((Department) found.get()).getName() : id;
+        Optional<Entity> found = departments.findById(id); return found.isPresent() ? ((Department) found.get()).getName() : id;
     }
 }

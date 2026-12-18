@@ -16,7 +16,7 @@ public final class PriorityFifoPolicy implements QueuePolicy {
         return ordered;
     }
     private static int compare(QueueEntry left, QueueEntry right) {
-        int priority = Integer.compare(left.getPriority().ordinal(), right.getPriority().ordinal());
+        int priority = Integer.compare(left.getPriority().rank(), right.getPriority().rank());
         return priority == 0 ? PureFifoPolicy.compareTime(left, right) : priority;
     }
 }

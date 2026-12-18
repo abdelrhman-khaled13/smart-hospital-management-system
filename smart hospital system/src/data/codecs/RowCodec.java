@@ -1,19 +1,17 @@
 package data.codecs;
 
 import common.Money;
+import common.NamedValue;
 import data.Entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-
-
-@SuppressWarnings("rawtypes") 
 public interface RowCodec {
 
     
-    List header();
+    List<String> header();
 
     String[] toRow(Entity entity);
 
@@ -72,18 +70,6 @@ public interface RowCodec {
     }
 
     
-    static Object enumValue(Class type, String[] row, int index) {
-        Object[] constants = type.getEnumConstants();
-        if (constants != null) {
-            for (Object constant : constants) {
-                if (((Enum) constant).name().equals(row[index])) {
-                    return constant;
-                }
-            }
-        }
-        throw new IllegalArgumentException("Bad " + type.getSimpleName() + " in column " + index + ": '" + row[index] + "'");
-    }
-
     // ---- writing counterparts (null-safe) ----
 
     static String write(LocalDate value) {
@@ -102,7 +88,7 @@ public interface RowCodec {
         return value == null ? "" : value.toPlainString();
     }
 
-    static String writeEnum(Enum value) {
+    static String writeNamedValue(NamedValue value) {
         return value == null ? "" : value.name();
     }
 }

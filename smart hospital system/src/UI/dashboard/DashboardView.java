@@ -1,8 +1,8 @@
-package UI.screen.dashboard;
+package UI.dashboard;
 
 import java.util.Map;
 
 public interface DashboardView {
-    void showCounters(Map counters);
+    void showCounters(Map<String, Integer> counters);
     void showError(String message);
 }

@@ -6,6 +6,7 @@ import common.Result;
 import common.StorageException;
 import data.Store;
 import data.UnitOfWork;
+import data.Entity;
 import domain.scheduling.Appointment;
 import domain.scheduling.AppointmentStatus;
 import service.ConsultationService;
@@ -36,7 +37,7 @@ public final class ConsultationServiceImpl implements ConsultationService {
         this.unitOfWork = unitOfWork; this.ids = ids;
     }
 
-    @Override public synchronized Result save(ConsultationDraft draft) throws StorageException {
+    @Override public Result save(ConsultationDraft draft) throws StorageException {
         String invalid = validate(draft);
         if (invalid != null) return Result.fail(ErrorCode.VALIDATION_FAILED, invalid);
         Appointment appointment = findAppointment(draft.appointmentId());
@@ -60,7 +61,7 @@ public final class ConsultationServiceImpl implements ConsultationService {
         return Result.ok(toRecord(row));
     }
 
-    @Override public synchronized Result requestTest(String consultationId, TestRequestDraft draft) throws StorageException {
+    @Override public Result requestTest(String consultationId, TestRequestDraft draft) throws StorageException {
         StoredRow consultation = findRow(consultationId);
         if (consultation == null) return Result.fail(ErrorCode.NOT_FOUND, "Consultation was not found.");
         if (draft == null || clean(draft.testName()).isEmpty())
@@ -83,8 +84,8 @@ public final class ConsultationServiceImpl implements ConsultationService {
 
     @Override public Result historyFor(String patientId) {
         if (patientId == null || patientId.isBlank()) return Result.fail(ErrorCode.VALIDATION_FAILED, "Patient id is required.");
-        List result = new ArrayList();
-        for (Object value : consultations.findAll()) {
+        List<ConsultationRecord> result = new ArrayList<>();
+        for (Entity value : consultations.findAll()) {
             StoredRow row = (StoredRow) value;
             Appointment appointment = findAppointment(row.get(1));
             if (appointment != null && patientId.equals(appointment.getPatientId())) result.add(toRecord(row));
@@ -95,8 +96,8 @@ public final class ConsultationServiceImpl implements ConsultationService {
     @Override public Result testsFor(String consultationId) {
         StoredRow consultation = findRow(consultationId);
         if (consultation == null) return Result.fail(ErrorCode.NOT_FOUND, "Consultation was not found.");
-        List result = new ArrayList();
-        for (Object value : tests.findAll()) {
+        List<StoredRow> result = new ArrayList<>();
+        for (Entity value : tests.findAll()) {
             StoredRow row = (StoredRow) value;
             if (consultation.getId().equals(row.get(1))) result.add(row);
         }
@@ -122,19 +123,19 @@ public final class ConsultationServiceImpl implements ConsultationService {
 
     private StoredRow findRow(String id) {
         if (id == null || id.isBlank()) return null;
-        Optional value = consultations.findById(id.trim());
+        Optional<Entity> value = consultations.findById(id.trim());
         if (value.isPresent()) return (StoredRow) value.get();
         return findRowByAppointment(id.trim());
     }
     private StoredRow findRowByAppointment(String appointmentId) {
-        for (Object value : consultations.findAll()) {
+        for (Entity value : consultations.findAll()) {
             StoredRow row = (StoredRow) value;
             if (appointmentId != null && appointmentId.equals(row.get(1))) return row;
         }
         return null;
     }
     private Appointment findAppointment(String id) {
-        Optional value = appointments.findById(id);
+        Optional<Entity> value = appointments.findById(id);
         return value.isPresent() ? (Appointment) value.get() : null;
     }
     private static ConsultationRecord toRecord(StoredRow row) {

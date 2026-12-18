@@ -1,7 +1,8 @@
 package UI.pharmacy;
 
 import common.Result;
-import domain.pharmacy.Prescription;
+import common.TypedLists;
+import common.StorageException;
 import security.SecuredPharmacyService;
 
 public class PharmacyPresenter {
@@ -20,15 +21,15 @@ public class PharmacyPresenter {
                 view.setStatusMessage(result.getMessage(), true);
                 return;
             }
-            java.util.List records = (java.util.List) result.getData();
+            java.util.List<Object[]> records = TypedLists.copyOf(result.getData(), Object[].class);
             Object[][] rows = new Object[records.size()][];
             for (int i = 0; i < records.size(); i++) {
-                Object[] item = (Object[]) records.get(i);
+                Object[] item = records.get(i);
                 rows[i] = new Object[]{item[1], item[2], item[3], item[4], item[5], item[6]};
             }
             view.setInventoryRows(rows);
-        } catch (RuntimeException ex) {
-            view.setStatusMessage(message(ex), true);
+        } catch (RuntimeException exception) {
+            view.setStatusMessage(message(exception), true);
         }
     }
 
@@ -37,17 +38,18 @@ public class PharmacyPresenter {
             view.setStatusMessage("Enter or select a prescription ID to dispense.", true);
             return;
         }
+        String id = prescriptionId.trim();
         try {
-            Result result = pharmacyService.dispense(prescriptionId.trim());
+            Result result = pharmacyService.dispense(id);
             if (result.isSuccess()) {
-                view.setStatusMessage("Dispensed prescription: " + prescriptionId, false);
+                view.setStatusMessage("Dispensed prescription: " + id, false);
                 view.clearSelection();
                 loadInventory();
             } else {
                 view.setStatusMessage(result.getMessage(), true);
             }
-        } catch (RuntimeException ex) {
-            view.setStatusMessage(message(ex), true);
+        } catch (RuntimeException exception) {
+            view.setStatusMessage(message(exception), true);
         }
     }
 
@@ -67,32 +69,37 @@ public class PharmacyPresenter {
             view.setStatusMessage("Quantity must be greater than zero.", true);
             return;
         }
+        String name = medicationName.trim();
+        Result search = pharmacyService.searchMedications(name);
+        if (!search.isSuccess()) {
+            view.setStatusMessage(search.getMessage(), true);
+            return;
+        }
+        java.util.List<Object[]> found = TypedLists.copyOf(search.getData(), Object[].class);
+        String medicationId = null;
+        for (Object[] row : found) {
+            if (row.length > 1 && name.equalsIgnoreCase(String.valueOf(row[1]))) {
+                medicationId = String.valueOf(row[0]);
+                break;
+            }
+        }
+        if (medicationId == null) {
+            view.setStatusMessage("Medication was not found. Add it before receiving stock.", true);
+            return;
+        }
         try {
-            Result search = pharmacyService.searchMedications(medicationName.trim());
-            if (!search.isSuccess()) {
-                view.setStatusMessage(search.getMessage(), true);
-                return;
-            }
-            java.util.List found = (java.util.List) search.getData();
-            Object[] match = null;
-            for (Object value : found) {
-                Object[] row = (Object[]) value;
-                if (medicationName.trim().equalsIgnoreCase(String.valueOf(row[1]))) match = row;
-            }
-            if (match == null) {
-                view.setStatusMessage("Medication was not found. Add it before receiving stock.", true);
-                return;
-            }
-            Result result = pharmacyService.addStock(String.valueOf(match[0]), qty);
+            Result result = pharmacyService.addStock(medicationId, qty);
             if (result.isSuccess()) {
-                view.setStatusMessage("Stock updated: +" + qty + " for " + medicationName, false);
+                view.setStatusMessage("Stock updated: +" + qty + " for " + name, false);
                 view.clearSelection();
                 loadInventory();
             } else {
                 view.setStatusMessage(result.getMessage(), true);
             }
-        } catch (Exception ex) {
-            view.setStatusMessage(message(ex), true);
+        } catch (StorageException exception) {
+            view.setStatusMessage(message(exception), true);
+        } catch (RuntimeException exception) {
+            view.setStatusMessage(message(exception), true);
         }
     }
 

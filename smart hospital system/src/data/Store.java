@@ -1,6 +1,7 @@
 package data;
 
 import common.Logging;
+import common.NamedValue;
 import common.StorageException;
 import data.codecs.Csv;
 import data.codecs.RowCodec;
@@ -20,14 +21,33 @@ import java.util.logging.Logger;
 public final class Store {
 
     
-    public enum LoadSource { PRIMARY, BACKUP, SEED, EMPTY }
+    public static final class LoadSource extends NamedValue {
+        public static final LoadSource PRIMARY = new LoadSource("PRIMARY");
+        public static final LoadSource BACKUP = new LoadSource("BACKUP");
+        public static final LoadSource SEED = new LoadSource("SEED");
+        public static final LoadSource EMPTY = new LoadSource("EMPTY");
+
+        private static final LoadSource[] VALUES = {PRIMARY, BACKUP, SEED, EMPTY};
+
+        private LoadSource(String name) {
+            super(name);
+        }
+
+        public static LoadSource[] values() {
+            return VALUES.clone();
+        }
+
+        public static LoadSource valueOf(String name) {
+            return (LoadSource) NamedValue.valueOf(name, VALUES, "LoadSource");
+        }
+    }
 
    
     public static final class Snapshot {
-        private final List rows;
+        private final List<String[]> rows;
         private final boolean dirty;
 
-        private Snapshot(List rows, boolean dirty) {
+        private Snapshot(List<String[]> rows, boolean dirty) {
             this.rows = rows;
             this.dirty = dirty;
         }
@@ -39,7 +59,7 @@ public final class Store {
     private final Path file;
     private final Path backup;
     private final RowCodec codec;
-    private final Map items = new LinkedHashMap();
+    private final Map<String, Entity> items = new LinkedHashMap<>();
 
     private boolean dirty;
     private boolean primaryTrusted;
@@ -50,8 +70,20 @@ public final class Store {
         this(name, file, backup, codec, List::of);
     }
 
+    public Store(String name, String fileName, RowCodec codec) {
+        this(name,
+                Path.of("data").resolve(fileName),
+                Path.of("data").resolve("backup").resolve(fileName + ".bak"),
+                codec);
+    }
+
     
-    public Store(String name, Path file, Path backup, RowCodec codec, Supplier seed) {
+    public Store(
+            String name,
+            Path file,
+            Path backup,
+            RowCodec codec,
+            Supplier<? extends List<? extends Entity>> seed) {
         this.name = Objects.requireNonNull(name, "name");
         this.file = Objects.requireNonNull(file, "file");
         this.backup = Objects.requireNonNull(backup, "backup");
@@ -66,18 +98,17 @@ public final class Store {
     }
 
     
-    public synchronized List findAll() {
-        return new ArrayList(items.values());
+    public List<Entity> findAll() {
+        return new ArrayList<>(items.values());
     }
 
-    public synchronized Optional findById(String id) {
+    public Optional<Entity> findById(String id) {
         return Optional.ofNullable(items.get(id));
     }
 
-    public synchronized List find(Predicate filter) {
-        List result = new ArrayList();
-        for (Object stored : items.values()) {
-            Entity item = (Entity) stored;
+    public List<Entity> find(Predicate<? super Entity> filter) {
+        List<Entity> result = new ArrayList<>();
+        for (Entity item : items.values()) {
             if (filter.test(item)) {
                 result.add(item);
             }
@@ -85,18 +116,18 @@ public final class Store {
         return result;
     }
 
-    public synchronized boolean exists(String id) {
+    public boolean exists(String id) {
         return items.containsKey(id);
     }
 
-    public synchronized int count() {
+    public int count() {
         return items.size();
     }
 
     // ---- writes (memory only) ----
 
     
-    public synchronized Entity save(Entity entity) {
+    public Entity save(Entity entity) {
         Objects.requireNonNull(entity, "entity");
         String id = entity.getId();
         if (id == null || id.isBlank()) {
@@ -108,7 +139,7 @@ public final class Store {
     }
 
     
-    public synchronized boolean delete(String id) {
+    public boolean delete(String id) {
         boolean removed = items.remove(id) != null;
         if (removed) {
             dirty = true;
@@ -118,24 +149,23 @@ public final class Store {
 
     // ---- persistence ----
 
-    public synchronized boolean isDirty() {
+    public boolean isDirty() {
         return dirty;
     }
 
     
-    public synchronized void markDirty() {
+    public void markDirty() {
         dirty = true;
     }
 
    
-    public synchronized void persist() throws StorageException {
+    public void persist() throws StorageException {
         if (!dirty) {
             return;
         }
-        List rows = new ArrayList(items.size() + 1);
+        List<String[]> rows = new ArrayList<>(items.size() + 1);
         rows.add(codec.header().toArray(new String[0]));
-        for (Object stored : items.values()) {
-            Entity item = (Entity) stored;
+        for (Entity item : items.values()) {
             rows.add(codec.toRow(item));
         }
         SafeFileWriter.writeAtomically(file, backup, Csv.format(rows), primaryTrusted);
@@ -145,20 +175,18 @@ public final class Store {
 
     // ---- Memento ----
 
-    public synchronized Snapshot snapshot() {
-        List rows = new ArrayList(items.size());
-        for (Object stored : items.values()) {
-            Entity item = (Entity) stored;
+    public Snapshot snapshot() {
+        List<String[]> rows = new ArrayList<>(items.size());
+        for (Entity item : items.values()) {
             rows.add(codec.toRow(item));
         }
         return new Snapshot(rows, dirty);
     }
 
-    public synchronized void restore(Snapshot snapshot) {
+    public void restore(Snapshot snapshot) {
         Objects.requireNonNull(snapshot, "snapshot");
         items.clear();
-        for (Object savedRow : snapshot.rows) {
-            String[] row = (String[]) savedRow;
+        for (String[] row : snapshot.rows) {
             Entity entity = codec.fromRow(row);
             items.put(entity.getId(), entity);
         }
@@ -167,36 +195,38 @@ public final class Store {
 
     // ---- startup information ----
 
-    public synchronized LoadSource getLoadSource() {
+    public LoadSource getLoadSource() {
         return loadSource;
     }
 
     
-    public synchronized String getLoadWarning() {
+    public String getLoadWarning() {
         return loadWarning;
     }
 
     // ---- loading ----
 
-    private enum Status { MISSING, OK, UNREADABLE }
+    private static final String STATUS_MISSING = "MISSING";
+    private static final String STATUS_OK = "OK";
+    private static final String STATUS_UNREADABLE = "UNREADABLE";
 
-    private record Attempt(Status status, List entities, String problem) {
+    private record Attempt(String status, List<Entity> entities, String problem) {
     }
 
-    private void load(Supplier seed) {
+    private void load(Supplier<? extends List<? extends Entity>> seed) {
         Attempt primary = tryRead(file);
-        if (primary.status() == Status.OK) {
+        if (STATUS_OK.equals(primary.status())) {
             adopt(primary.entities(), LoadSource.PRIMARY, false, true, null);
             return;
         }
 
         Attempt fallback = tryRead(backup);
-        boolean primaryBad = primary.status() == Status.UNREADABLE;
+        boolean primaryBad = STATUS_UNREADABLE.equals(primary.status());
         if (primaryBad) {
             SafeFileWriter.quarantine(file);
         }
 
-        if (fallback.status() == Status.OK) {
+        if (STATUS_OK.equals(fallback.status())) {
             String warning = primaryBad
                     ? name + ": data file is damaged (" + primary.problem() + "); restored from backup."
                     : name + ": data file is missing; restored from backup.";
@@ -207,11 +237,11 @@ public final class Store {
         String warning = null;
         if (primaryBad) {
             warning = name + ": data file is damaged (" + primary.problem() + ") and no usable backup exists; starting fresh.";
-        } else if (fallback.status() == Status.UNREADABLE) {
+        } else if (STATUS_UNREADABLE.equals(fallback.status())) {
             warning = name + ": backup is damaged (" + fallback.problem() + "); starting fresh.";
         }
 
-        List seeded = (List) seed.get();
+        List<? extends Entity> seeded = seed.get();
         if (seeded != null && !seeded.isEmpty()) {
             adopt(seeded, LoadSource.SEED, true, !primaryBad, warning);
         } else {
@@ -219,10 +249,14 @@ public final class Store {
         }
     }
 
-    private void adopt(List entities, LoadSource source, boolean needsWrite, boolean trusted, String warning) {
+    private void adopt(
+            List<? extends Entity> entities,
+            LoadSource source,
+            boolean needsWrite,
+            boolean trusted,
+            String warning) {
         items.clear();
-        for (Object value : entities) {
-            Entity entity = (Entity) value;
+        for (Entity entity : entities) {
             items.put(entity.getId(), entity);
         }
         this.loadSource = source;
@@ -239,27 +273,27 @@ public final class Store {
     private Attempt tryRead(Path path) {
         String content;
         try {
-            Optional read = SafeFileWriter.read(path);
+            Optional<String> read = SafeFileWriter.read(path);
             if (read.isEmpty()) {
-                return new Attempt(Status.MISSING, List.of(), null);
+                return new Attempt(STATUS_MISSING, List.of(), null);
             }
-            content = (String) read.get();
+            content = read.get();
         } catch (StorageException e) {
-            return new Attempt(Status.UNREADABLE, List.of(), e.getMessage());
+            return new Attempt(STATUS_UNREADABLE, List.of(), e.getMessage());
         }
 
         try {
-            List rows = Csv.parse(content);
+            List<String[]> rows = Csv.parse(content);
             if (rows.isEmpty()) {
                 throw new IllegalArgumentException("file is empty");
             }
-            String[] header = (String[]) rows.get(0);
+            String[] header = rows.get(0);
             if (!List.of(header).equals(codec.header())) {
                 throw new IllegalArgumentException("unexpected header " + List.of(header));
             }
-            Map loaded = new LinkedHashMap();
+            Map<String, Entity> loaded = new LinkedHashMap<>();
             for (int i = 1; i < rows.size(); i++) {
-                String[] row = (String[]) rows.get(i);
+                String[] row = rows.get(i);
                 if (row.length == 1 && row[0].isEmpty()) {
                     continue; // blank line
                 }
@@ -268,9 +302,9 @@ public final class Store {
                     throw new IllegalArgumentException("duplicate id " + entity.getId());
                 }
             }
-            return new Attempt(Status.OK, new ArrayList(loaded.values()), null);
+            return new Attempt(STATUS_OK, new ArrayList<>(loaded.values()), null);
         } catch (RuntimeException e) {
-            return new Attempt(Status.UNREADABLE, List.of(), e.getMessage());
+            return new Attempt(STATUS_UNREADABLE, List.of(), e.getMessage());
         }
     }
 }

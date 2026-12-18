@@ -2,7 +2,8 @@ package security;
 
 public class AuthorizationGuard {
 
-    private volatile Role currentRole;
+    private Role currentRole;
+    private domain.people.UserAccount currentUser;
 
     public AuthorizationGuard() {
     }
@@ -13,6 +14,12 @@ public class AuthorizationGuard {
 
     public void setCurrentRole(Role role) {
         this.currentRole = role;
+        this.currentUser = null;
+    }
+
+    public void setCurrentUser(domain.people.UserAccount user) {
+        this.currentUser = user;
+        this.currentRole = user == null ? null : user.getRole();
     }
 
     public Role currentRole() {
@@ -20,8 +27,8 @@ public class AuthorizationGuard {
     }
 
     public boolean allows(Permission permission) {
-        Role role = currentRole;
-        return role != null && role.can(permission);
+        if (currentUser != null) return currentUser.hasPermission(permission);
+        return currentRole != null && currentRole.can(permission);
     }
 
     public void require(Permission permission) {
@@ -29,7 +36,7 @@ public class AuthorizationGuard {
             throw new IllegalArgumentException("Permission is required");
         }
         Role role = currentRole;
-        if (role == null || !role.can(permission)) {
+        if (!allows(permission)) {
             String roleName = role == null ? "anonymous user" : role.displayName();
             throw new SecurityException(roleName + " is not allowed to " + permission.name());
         }

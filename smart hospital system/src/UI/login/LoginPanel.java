@@ -1,4 +1,4 @@
-package UI.screen.login;
+package UI.login;
 
 import javax.swing.*;
 import java.awt.*;

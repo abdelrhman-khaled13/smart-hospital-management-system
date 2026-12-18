@@ -8,16 +8,16 @@ import java.util.List;
 /** Fixed-column CSV codec for P1-owned service records. */
 public final class FlatRowCodec implements RowCodec {
     private final String[] columns;
-    private final List header;
+    private final List<String> header;
 
     public FlatRowCodec(String... columns) {
         if (columns == null || columns.length == 0) throw new IllegalArgumentException("Columns are required.");
         this.columns = columns.clone();
-        this.header = new ArrayList();
+        this.header = new ArrayList<>();
         for (String column : columns) this.header.add(column);
     }
 
-    @Override public List header() { return header; }
+    @Override public List<String> header() { return header; }
 
     @Override public String[] toRow(Entity entity) {
         if (!(entity instanceof StoredRow)) throw new IllegalArgumentException("Expected a service row.");

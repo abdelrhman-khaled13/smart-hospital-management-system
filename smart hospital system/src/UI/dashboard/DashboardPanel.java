@@ -1,4 +1,4 @@
-package UI.screen.dashboard;
+package UI.dashboard;
 
 import javax.swing.*;
 import java.awt.*;
@@ -33,7 +33,7 @@ public class DashboardPanel extends JPanel implements DashboardView {
     public void setPresenter(DashboardPresenter presenter) { this.presenter = presenter; }
 
     @Override
-    public void showCounters(Map counters) {
+    public void showCounters(Map<String, Integer> counters) {
         patients.setText("Patients: " + counters.getOrDefault("patients", 0));
         appointments.setText("Today's Appointments: " + counters.getOrDefault("appointmentsToday", 0));
         waiting.setText("Waiting Queue: " + counters.getOrDefault("waiting", 0));

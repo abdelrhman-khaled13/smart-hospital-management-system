@@ -1,5 +1,6 @@
 package service.rules;
 
+import common.Clock;
 import common.ValidationResult;
 import service.dto.BookingRequest;
 
@@ -22,6 +23,10 @@ public final class BookingRuleChain implements BookingRule {
     }
 
     public static BookingRuleChain standard() {
-        return new BookingRuleChain(new RequiredBookingFieldsRule(), new FutureBookingRule(), new WorkingHoursRule());
+        return standard(Clock.system());
+    }
+
+    public static BookingRuleChain standard(Clock clock) {
+        return new BookingRuleChain(new RequiredBookingFieldsRule(), new FutureBookingRule(clock), new WorkingHoursRule());
     }
 }

@@ -1,4 +1,4 @@
-package UI.screen.users;
+package UI.users;
 
 import domain.people.UserAccount;
 import javax.swing.*;
@@ -9,7 +9,7 @@ import java.util.List;
 public class UsersPanel extends JPanel implements UsersView {
     private final JTextField usernameField = new JTextField(15);
     private final JPasswordField passwordField = new JPasswordField(15);
-    private final JComboBox roleBox = new JComboBox(new String[]{"ADMINISTRATOR","RECEPTIONIST","DOCTOR","PHARMACIST","ACCOUNTANT"});
+    private final JComboBox<String> roleBox = new JComboBox<>(new String[]{"ADMINISTRATOR","RECEPTIONIST","DOCTOR","PHARMACIST","ACCOUNTANT"});
     private final JButton createButton = new JButton("Create User");
     private final DefaultTableModel model = new DefaultTableModel(new Object[]{"ID","Username","Role","Active"}, 0);
     private final JTable table = new JTable(model);
@@ -37,10 +37,9 @@ public class UsersPanel extends JPanel implements UsersView {
     @Override public String getSelectedRole() { return (String) roleBox.getSelectedItem(); }
 
     @Override
-    public void showUsers(List users) {
+    public void showUsers(List<UserAccount> users) {
         model.setRowCount(0);
-        for (Object value : users) {
-            UserAccount u = (UserAccount) value;
+        for (UserAccount u : users) {
             model.addRow(new Object[]{u.getId(), u.getUsername(), u.getRole(), u.isActive()});
         }
     }

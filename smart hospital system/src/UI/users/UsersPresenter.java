@@ -1,6 +1,7 @@
-package UI.screen.users;
+package UI.users;
 
 import common.Result;
+import common.StorageException;
 import domain.people.AccountFactory;
 import domain.people.UserAccount;
 import security.AuthService;
@@ -37,38 +38,40 @@ public class UsersPresenter {
             String password = view.getPassword();
             String roleText = view.getSelectedRole();
 
-            // 2) convert text to Role enum
+            // 2) convert text to a named role value
             Role role = Role.valueOf(roleText);
 
             // 3) create a new account using Factory
             String id = String.format("USR-%04d", authService.accounts().length + 1);
             UserAccount account = factory.createAccount(id, username, "", "", role);
 
-            // 4) ask AuthService to hash password and save account
             Result result = authService.registerAccount(account, password);
-
             if (result.isSuccess()) {
                 view.showMessage("User created: " + ((UserAccount) result.getData()).getUsername());
                 refresh();
             } else {
                 view.showError(result.getMessage());
             }
-
         } catch (IllegalArgumentException ex) {
             view.showError("Invalid input. Please check the selected role.");
         } catch (SecurityException ex) {
             view.showError(ex.getMessage());
+        } catch (StorageException ex) {
+            view.showError(message(ex, "Could not create the user."));
         }
     }
 
     public void refresh() {
         try {
             if (guard != null) guard.require(Permission.USER_MANAGE);
-            List users = new ArrayList();
-            for (UserAccount account : authService.accounts()) users.add(account);
+            List<UserAccount> users = new ArrayList<>(java.util.Arrays.asList(authService.accounts()));
             view.showUsers(users);
         } catch (SecurityException ex) {
             view.showError(ex.getMessage());
         }
+    }
+
+    private static String message(Exception exception, String fallback) {
+        return exception.getMessage() == null ? fallback : exception.getMessage();
     }
 }

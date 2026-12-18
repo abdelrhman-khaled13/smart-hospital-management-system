@@ -26,5 +26,10 @@ bin/
 ### VS Code ###
 .vscode/
 
+### Maven and local application data
+/target/
+/data/
+/logs/
+
 ### Mac OS ###
 .DS_Store

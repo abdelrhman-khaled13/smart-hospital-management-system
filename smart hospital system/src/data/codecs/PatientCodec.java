@@ -8,11 +8,11 @@ import java.util.List;
 
 public final class PatientCodec implements RowCodec {
 
-    private static final List HEADER = List.of(
+    private static final List<String> HEADER = List.of(
             "id", "name", "phone", "address", "dateOfBirth", "emergencyContact", "active");
 
     @Override
-    public List header() {
+    public List<String> header() {
         return HEADER;
     }
 

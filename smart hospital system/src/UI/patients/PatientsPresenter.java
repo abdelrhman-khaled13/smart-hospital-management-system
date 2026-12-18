@@ -1,13 +1,13 @@
-package UI.screen.patients;
+package UI.patients;
 
 import common.Result;
+import common.TypedLists;
+import common.StorageException;
 import common.ValidationResult;
 import domain.people.Patient;
 import domain.people.PatientValidator;
 import service.PatientService;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Presenter for Patients screen.
@@ -49,27 +49,27 @@ public class PatientsPresenter {
             }
 
             Result result = patientService.register(patient);
-
             if (result.isSuccess()) {
-                idCounter = idCounter + 1; //
+                idCounter++;
                 view.showMessage("Patient saved: " + ((Patient) result.getData()).getId());
                 view.clearForm();
                 loadPatients();
             } else {
                 view.showError(result.getMessage());
             }
-
         } catch (java.time.format.DateTimeParseException ex) {
             view.showError("Invalid date. Use yyyy-MM-dd.");
-        } catch (Exception ex) {
-            view.showError(ex.getMessage() == null ? "Could not save the patient." : ex.getMessage());
+        } catch (StorageException ex) {
+            view.showError(message(ex, "Could not save the patient."));
+        } catch (RuntimeException ex) {
+            view.showError(message(ex, "Could not save the patient."));
         }
     }
 
     public void onSearch() {
         Result result = patientService.search(view.getSearchKeyword());
         if (result.isSuccess()) {
-            view.showPatients((List) result.getData());
+            view.showPatients(TypedLists.copyOf(result.getData(), Patient.class));
         } else {
             view.showError(result.getMessage());
         }
@@ -78,11 +78,14 @@ public class PatientsPresenter {
     public void loadPatients() {
         Result result = patientService.getAll();
         if (result.isSuccess()) {
-            view.showPatients((List) result.getData());
+            view.showPatients(TypedLists.copyOf(result.getData(), Patient.class));
         } else {
             view.showError(result.getMessage());
-            view.showPatients(new ArrayList());
         }
+    }
+
+    private static String message(Exception exception, String fallback) {
+        return exception.getMessage() == null ? fallback : exception.getMessage();
     }
 }
 

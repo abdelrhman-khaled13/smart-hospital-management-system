@@ -1,4 +1,4 @@
-package UI.screen.dashboard;
+package UI.dashboard;
 
 import service.DashboardService;
 import java.util.Map;
@@ -16,10 +16,11 @@ public class DashboardPresenter {
 
     public void load() {
         try {
-            Map counters = service.getCounters();
+            Map<String, Integer> counters = service.getCounters();
             view.showCounters(counters);
-        } catch (Exception ex) {
-            view.showError("Could not load dashboard: " + ex.getMessage());
+        } catch (RuntimeException exception) {
+            view.showError("Could not load dashboard: "
+                    + (exception.getMessage() == null ? "unknown error" : exception.getMessage()));
         }
     }
 }

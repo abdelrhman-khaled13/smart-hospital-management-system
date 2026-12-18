@@ -1,4 +1,4 @@
-package UI.screen.doctors;
+package UI.doctors;
 
 import domain.people.Doctor;
 import domain.scheduling.Department;
@@ -11,8 +11,8 @@ public interface DoctorsView {
     String getDepartmentId();
     String getFeeText();
     String getDepartmentName();
-    void showDoctors(List doctors);
-    void showDepartments(List departments);
+    void showDoctors(List<Doctor> doctors);
+    void showDepartments(List<Department> departments);
     void showMessage(String message);
     void showError(String message);
 }
