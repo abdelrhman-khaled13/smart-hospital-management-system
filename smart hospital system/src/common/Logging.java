@@ -22,7 +22,7 @@ public final class Logging {
     private Logging() {
     }
 
-    public static Logger get(Class owner) {
+    public static Logger get(Class<?> owner) {
         configureConsole();
         return Logger.getLogger(ROOT_NAME + "." + owner.getSimpleName());
     }

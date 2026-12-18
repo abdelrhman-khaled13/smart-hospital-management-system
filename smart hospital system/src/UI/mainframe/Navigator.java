@@ -131,7 +131,9 @@ public final class Navigator {
             throw new IllegalArgumentException("Unknown screen: " + id);
         }
         Objects.requireNonNull(factory, "factory");
-        destinations.put(id, new Destination(current.id(),current.title(), current.subtitle(),current.icon(),factory,current.visible()));
+        destinations.put(id, new Destination(
+        current.id(), current.title(), current.subtitle(), current.icon(),
+        factory::get, current.visible()));
     }
 
     public void addListener(Consumer<Destination> listener) {
