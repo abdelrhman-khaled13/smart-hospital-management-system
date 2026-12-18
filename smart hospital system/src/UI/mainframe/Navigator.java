@@ -1,6 +1,10 @@
 package UI.mainframe;
 
 import UI.theme.Theme;
+import UI.consultation.ConsultationPanel;
+import UI.pharmacy.PharmacyPanel;
+import UI.billing.BillingPanel;
+import UI.reports.ReportsPanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -73,6 +77,31 @@ public final class Navigator {
         menu.setOpaque(false);
         menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
         menu.getAccessibleContext().setAccessibleName("Main navigation");
+
+        register(new Destination(
+                "consultation",
+                "Consultation",
+                "Complete consultations and visits",
+                "",
+                ConsultationPanel::new));
+        register(new Destination(
+                "pharmacy",
+                "Pharmacy",
+                "Dispense medication and manage stock",
+                "",
+                PharmacyPanel::new));
+        register(new Destination(
+                "billing",
+                "Billing",
+                "Manage invoices and payments",
+                "",
+                BillingPanel::new));
+        register(new Destination(
+                "reports",
+                "Reports",
+                "View hospital reports",
+                "",
+                ReportsPanel::new));
     }
 
     // ---- registration ----
@@ -91,6 +120,23 @@ public final class Navigator {
         menu.add(button);
         menu.add(Box.createVerticalStrut(2));
         refreshMenu();
+    }
+
+    public void replaceFactory(
+            String id,
+            Supplier<? extends JComponent> factory) {
+        Destination current = destinations.get(id);
+        if (current == null) {
+            throw new IllegalArgumentException("Unknown screen: " + id);
+        }
+        Objects.requireNonNull(factory, "factory");
+        destinations.put(id, new Destination(
+                current.id(),
+                current.title(),
+                current.subtitle(),
+                current.icon(),
+                factory,
+                current.visible()));
     }
 
     public void addListener(Consumer<Destination> listener) {
