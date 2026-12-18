@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+title CareFlow - Patient Registration Use Cases
+actor Receptionist
+actor Administrator
+
+rectangle "CareFlow Hospital System" {
+  usecase "Register Patient" as UC1
+  usecase "Edit Patient Details" as UC2
+  usecase "Search Patient" as UC3
+  usecase "Validate Patient Data" as UC4
+  usecase "View Patient List" as UC5
+}
+Receptionist --> UC1
+Receptionist --> UC2
+Receptionist --> UC3
+Receptionist --> UC5
+Administrator --> UC5
+UC1 .> UC4 : <<include>>
+UC2 .> UC4 : <<include>>
+@enduml
