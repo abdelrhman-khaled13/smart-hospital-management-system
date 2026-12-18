@@ -33,7 +33,7 @@ import java.util.function.Supplier;
 
 public final class Navigator {
 
-    /** One entry of the menu and the screen behind it. */
+    
     public record Destination(String id, String title, String subtitle, String icon,
                               Supplier<JComponent> factory, BooleanSupplier visible) {
         public Destination {
@@ -45,7 +45,7 @@ public final class Navigator {
             visible = visible == null ? () -> true : visible;
         }
 
-        /** Always-visible destination. */
+        
         public Destination(String id, String title, String subtitle, String icon,
                            Supplier<JComponent> factory) {
             this(id, title, subtitle, icon, factory, () -> true);
@@ -131,13 +131,7 @@ public final class Navigator {
             throw new IllegalArgumentException("Unknown screen: " + id);
         }
         Objects.requireNonNull(factory, "factory");
-        destinations.put(id, new Destination(
-                current.id(),
-                current.title(),
-                current.subtitle(),
-                current.icon(),
-                factory,
-                current.visible()));
+        destinations.put(id, new Destination(current.id(),current.title(), current.subtitle(),current.icon(),factory,current.visible()));
     }
 
     public void addListener(Consumer<Destination> listener) {

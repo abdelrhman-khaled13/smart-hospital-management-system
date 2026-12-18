@@ -1,4 +1,4 @@
-package com.careflow.common;
+package common;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -12,16 +12,7 @@ import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
-/**
- * Thin wrapper over {@code java.util.logging}. Every CareFlow logger lives under the
- * "careflow" root so one place configures console and file output.
- *
- * <p>Rule 2 keeps java.io/java.nio inside the data layer, so this class never touches
- * the file system itself: {@code java.util.logging.FileHandler} does. The caller
- * (AppContext) must make sure the {@code logs/} directory exists first, e.g. with
- * {@code SafeFileWriter.ensureDirectories(Path.of("logs"))}, then call
- * {@link #initFileLogging(String)}.
- */
+
 public final class Logging {
 
     private static final String ROOT_NAME = "careflow";
@@ -36,12 +27,7 @@ public final class Logging {
         return Logger.getLogger(ROOT_NAME + "." + owner.getSimpleName());
     }
 
-    /**
-     * Starts appending to the given log file (e.g. "logs/careflow.log").
-     *
-     * @return true when the file is being written; false when it could not be opened,
-     *         in which case logging continues on the console only.
-     */
+   
     public static synchronized boolean initFileLogging(String path) {
         configureConsole();
         if (fileHandler != null) {
@@ -60,7 +46,7 @@ public final class Logging {
         }
     }
 
-    /** Stops file logging (used by tests so temp directories can be deleted). */
+    
     public static synchronized void closeFileLogging() {
         if (fileHandler != null) {
             Logger.getLogger(ROOT_NAME).removeHandler(fileHandler);
@@ -83,7 +69,7 @@ public final class Logging {
         consoleConfigured = true;
     }
 
-    /** "2026-12-18 01:41:07 WARNING [Store] message", followed by a stack trace if there is one. */
+    
     private static final class LineFormatter extends Formatter {
         private static final DateTimeFormatter TIME =
                 DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());

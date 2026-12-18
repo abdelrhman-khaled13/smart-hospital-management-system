@@ -1,15 +1,11 @@
-package com.careflow.common;
+package common;
 
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/**
- * Source of "now". Services receive a Clock instead of calling
- * {@code LocalDateTime.now()} so rules such as NotInPastRule and working-hours
- * checks can be tested deterministically.
- */
+
 @FunctionalInterface
 public interface Clock {
 
@@ -24,13 +20,13 @@ public interface Clock {
         return LocalDateTime::now;
     }
 
-    /** Always returns the same instant. */
+    
     static Clock fixed(LocalDateTime instant) {
         Objects.requireNonNull(instant, "instant");
         return () -> instant;
     }
 
-    /** A clock tests can move forward. */
+    
     static Manual manual(LocalDateTime start) {
         return new Manual(start);
     }
