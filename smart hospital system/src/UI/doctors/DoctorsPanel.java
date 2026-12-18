@@ -53,16 +53,18 @@ public class DoctorsPanel extends JPanel implements DoctorsView {
     @Override public String getDepartmentName() { return deptName.getText().trim(); }
 
     @Override
-    public void showDoctors(List<Doctor> doctors) {
+    public void showDoctors(List doctors) {
         doctorModel.setRowCount(0);
-        for (Doctor d : doctors) {
+        for (Object value : doctors) {
+            Doctor d = (Doctor) value;
             doctorModel.addRow(new Object[]{d.getId(), d.getName(), d.getSpecialty(), d.getDepartmentId(), d.getConsultationFee(), d.isActive()});
         }
     }
     @Override
-    public void showDepartments(List<Department> departments) {
+    public void showDepartments(List departments) {
         deptModel.setRowCount(0);
-        for (Department d : departments) {
+        for (Object value : departments) {
+            Department d = (Department) value;
             deptModel.addRow(new Object[]{d.getId(), d.getName(), d.isActive()});
         }
     }

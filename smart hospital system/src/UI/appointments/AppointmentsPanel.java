@@ -41,9 +41,10 @@ public class AppointmentsPanel extends JPanel implements AppointmentsView {
     @Override public String getStart() { return start.getText().trim(); }
     @Override public String getEnd() { return end.getText().trim(); }
 
-    @Override public void showAppointments(List<Appointment> appointments) {
+    @Override public void showAppointments(List appointments) {
         model.setRowCount(0);
-        for (Appointment a : appointments) {
+        for (Object value : appointments) {
+            Appointment a = (Appointment) value;
             model.addRow(new Object[]{a.getId(), a.getPatientId(), a.getDoctorId(),
                     a.getSlot().getDate(), a.getSlot().getStartTime(), a.getSlot().getEndTime(), a.getStatus()});
         }

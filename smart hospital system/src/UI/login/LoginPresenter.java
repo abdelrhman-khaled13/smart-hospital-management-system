@@ -24,10 +24,10 @@ public class LoginPresenter {
         String username = view.getUsername();
         String password = view.getPassword();
 
-        Result<UserAccount> result = authService.login(username, password);
+        Result result = authService.login(username, password);
 
         if (result.isSuccess()) {
-            UserAccount user = result.getData();
+            UserAccount user = (UserAccount) result.getData();
             view.showSuccess("Welcome, " + user.getUsername());
             view.clearForm();
 

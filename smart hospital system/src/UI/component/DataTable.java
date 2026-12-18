@@ -77,24 +77,24 @@ public class DataTable extends JPanel {
     private static final String CARD_TABLE = "table";
     private static final String CARD_EMPTY = "empty";
 
-    private final List<Column> columns;
-    private final List<Object> rows = new ArrayList<>();
+    private final List columns;
+    private final List rows = new ArrayList();
     private final RowModel model = new RowModel();
     
     private final JTable table;
-    private final TableRowSorter<RowModel> sorter;
+    private final TableRowSorter sorter;
     private final CardLayout cards = new CardLayout();
     private final JPanel body = new JPanel(cards);
     private final JLabel emptyLabel = new JLabel("", SwingConstants.CENTER);
 
     private String emptyMessage = "Nothing to show yet.";
     private String filterText = "";
-    private Predicate<Object> rowPredicate = row -> true;
+    private Predicate rowPredicate = row -> true;
 
-    public DataTable(List<Column> columns) {
+    public DataTable(List columns) {
         this.columns = List.copyOf(columns);
         this.table = new JTable(model);
-        this.sorter = new TableRowSorter<>(model);
+        this.sorter = new TableRowSorter(model);
         setLayout(new BorderLayout());
         setOpaque(false);
 
@@ -118,7 +118,7 @@ public class DataTable extends JPanel {
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
 
         for (int i = 0; i < this.columns.size(); i++) {
-            Column column = this.columns.get(i);
+            Column column = (Column) this.columns.get(i);
             var tableColumn = table.getColumnModel().getColumn(i);
             tableColumn.setPreferredWidth(column.width);
             if (column.badge) {
@@ -163,7 +163,7 @@ public class DataTable extends JPanel {
         }
     }
 
-    public List<Object> getRows() {
+    public List getRows() {
         return List.copyOf(rows);
     }
 
@@ -185,7 +185,7 @@ public class DataTable extends JPanel {
     }
 
     
-    public void setRowPredicate(Predicate<Object> predicate) {
+    public void setRowPredicate(Predicate predicate) {
         this.rowPredicate = predicate == null ? row -> true : predicate;
         applyFilter();
     }
@@ -251,10 +251,10 @@ public class DataTable extends JPanel {
     }
 
     private void applyFilter() {
-        sorter.setRowFilter(new RowFilter<RowModel, Integer>() {
+        sorter.setRowFilter(new RowFilter() {
             @Override
-            public boolean include(Entry<? extends RowModel, ? extends Integer> entry) {
-                Object row = rows.get(entry.getIdentifier());
+            public boolean include(Entry entry) {
+                Object row = rows.get(((Integer) entry.getIdentifier()).intValue());
                 if (!rowPredicate.test(row)) {
                     return false;
                 }
@@ -296,17 +296,17 @@ public class DataTable extends JPanel {
 
         @Override
         public String getColumnName(int column) {
-            return columns.get(column).name;
+            return ((Column) columns.get(column)).name;
         }
 
         @Override
         public Object getValueAt(int rowIndex, int columnIndex) {
-            Object value = columns.get(columnIndex).getter.get(rows.get(rowIndex));
+            Object value = ((Column) columns.get(columnIndex)).getter.get(rows.get(rowIndex));
             return value == null ? "" : value;
         }
 
         @Override
-        public Class<?> getColumnClass(int columnIndex) {
+        public Class getColumnClass(int columnIndex) {
             return Object.class;
         }
     }

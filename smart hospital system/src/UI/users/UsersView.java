@@ -7,7 +7,7 @@ public interface UsersView {
     String getUsername();
     String getPassword();
     String getSelectedRole();
-    void showUsers(List<UserAccount> users);
+    void showUsers(List users);
     void showMessage(String message);
     void showError(String message);
 }

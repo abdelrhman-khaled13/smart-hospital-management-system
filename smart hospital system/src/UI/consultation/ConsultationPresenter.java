@@ -57,16 +57,18 @@ public class ConsultationPresenter {
                 ? null
                 : new Prescription(currentAppointmentId, prescriptionText);
 
-        Result result = consultationService.completeVisit(
-                currentAppointmentId, consultation, prescription);
-
-        if (result.isSuccess()) {
-            view.setStatusMessage("Visit completed successfully.", false);
-            view.clearForm();
-            view.setCompleteEnabled(false);
-            currentAppointmentId = null;
-        } else {
-            view.setStatusMessage(result.getMessage(), true);
+        try {
+            Result result = consultationService.completeVisit(currentAppointmentId, consultation, prescription);
+            if (result.isSuccess()) {
+                view.setStatusMessage("Visit completed successfully.", false);
+                view.clearForm();
+                view.setCompleteEnabled(false);
+                currentAppointmentId = null;
+            } else {
+                view.setStatusMessage(result.getMessage(), true);
+            }
+        } catch (RuntimeException ex) {
+            view.setStatusMessage(ex.getMessage() == null ? "Could not complete this visit." : ex.getMessage(), true);
         }
     }
 }

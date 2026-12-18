@@ -1,6 +1,6 @@
 package service;
 
-import com.careflow.domain.people.Patient;
+import domain.people.Patient;
 
 public interface PatientLookup {
 

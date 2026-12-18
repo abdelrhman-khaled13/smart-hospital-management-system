@@ -36,4 +36,8 @@ public final class Result {
         }
         return value;
     }
+
+    public Object getData() {
+        return getValue();
+    }
 }

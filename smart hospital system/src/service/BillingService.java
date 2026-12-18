@@ -29,4 +29,10 @@ public interface BillingService {
     Result paymentHistory(String invoiceId);
 
     Result outstandingBalance(String patientId);
+
+    default Result recordPayment(domain.billing.Payment payment) throws StorageException {
+        if (payment == null) return Result.fail(common.ErrorCode.VALIDATION_FAILED, "Payment is required.");
+        common.Money amount = common.Money.of(java.math.BigDecimal.valueOf(payment.getAmount()));
+        return recordPayment(new PaymentRequest(payment.getInvoiceId(), amount, domain.billing.PaymentMethod.CASH));
+    }
 }

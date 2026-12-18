@@ -13,7 +13,7 @@ import java.util.List;
 public interface RowCodec {
 
     
-    List<String> header();
+    List header();
 
     String[] toRow(Entity entity);
 

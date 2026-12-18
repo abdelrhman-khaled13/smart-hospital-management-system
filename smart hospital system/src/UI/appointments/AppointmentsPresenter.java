@@ -1,4 +1,4 @@
-﻿package UI.screen.appointments;
+package UI.screen.appointments;
 
 import common.Result;
 import domain.scheduling.Appointment;
@@ -36,23 +36,23 @@ public class AppointmentsPresenter {
             appointment.setDoctorId(doctorId);
             appointment.setSlot(new TimeSlot(date, start, end));
 
-            Result<Appointment> result = service.book(appointment);
+            Result result = service.book(appointment);
             if (result.isSuccess()) {
                 counter = counter + 1;
-                view.showMessage("Appointment booked: " + result.getData().getId());
+                view.showMessage("Appointment booked: " + ((Appointment) result.getData()).getId());
                 load();
             } else {
                 view.showError(result.getMessage());
             }
         } catch (Exception ex) {
-            view.showError("Invalid input. Use date yyyy-MM-dd and time HH:mm.");
+            view.showError(ex.getMessage() == null ? "Invalid input. Use date yyyy-MM-dd and time HH:mm." : ex.getMessage());
         }
     }
 
     public void load() {
-        Result<List<Appointment>> result = service.getAll();
+        Result result = service.getAll();
         if (result.isSuccess()) {
-            view.showAppointments(result.getData());
+            view.showAppointments((List) result.getData());
         } else {
             view.showError(result.getMessage());
         }

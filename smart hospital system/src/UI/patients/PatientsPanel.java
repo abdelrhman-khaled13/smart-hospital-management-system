@@ -64,9 +64,10 @@ public class PatientsPanel extends JPanel implements PatientsView {
     @Override public String getSearchKeyword() { return searchField.getText().trim(); }
 
     @Override
-    public void showPatients(List<Patient> patients) {
+    public void showPatients(List patients) {
         model.setRowCount(0);
-        for (Patient p : patients) {
+        for (Object value : patients) {
+            Patient p = (Patient) value;
             model.addRow(adapter.toRow(p));
         }
     }

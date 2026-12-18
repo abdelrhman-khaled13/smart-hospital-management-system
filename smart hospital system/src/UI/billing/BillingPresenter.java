@@ -1,9 +1,15 @@
 package UI.billing;
 
 import common.Result;
+import common.Money;
 import domain.billing.Invoice;
 import domain.billing.Payment;
 import security.SecuredBillingService;
+import service.dto.InvoiceRequest;
+import service.dto.InvoiceSnapshot;
+import service.dto.InvoiceItemView;
+import service.dto.PaymentView;
+import java.util.List;
 
 public class BillingPresenter {
     private final BillingView view;
@@ -73,13 +79,90 @@ public class BillingPresenter {
             return;
         }
 
-        Payment payment = new Payment(currentInvoice.getId(), amount);
-        Result result = billingService.recordPayment(payment);
-        if (result.isSuccess()) {
-            view.setStatusMessage("Payment recorded: EGP " + amount, false);
-            view.clearPaymentInput();
-        } else {
-            view.setStatusMessage(result.getMessage(), true);
+        try {
+            Payment payment = new Payment(currentInvoice.getId(), amount);
+            Result result = billingService.recordPayment(payment);
+            if (result.isSuccess()) {
+                view.setStatusMessage("Payment recorded: EGP " + amount, false);
+                view.clearPaymentInput();
+                onLoadInvoice(currentInvoice.getId());
+            } else {
+                view.setStatusMessage(result.getMessage(), true);
+            }
+        } catch (RuntimeException ex) {
+            view.setStatusMessage(message(ex), true);
         }
+    }
+
+    public void onLoadInvoice(String invoiceId) {
+        if (invoiceId == null || invoiceId.isBlank()) {
+            view.setStatusMessage("Enter an invoice id.", true);
+            return;
+        }
+        try {
+            Result result = billingService.getInvoice(invoiceId.trim());
+            if (!result.isSuccess()) {
+                view.setStatusMessage(result.getMessage(), true);
+                return;
+            }
+            if (!(result.getData() instanceof InvoiceSnapshot)) {
+                view.setStatusMessage("Invoice data is incomplete.", true);
+                return;
+            }
+            showSnapshot((InvoiceSnapshot) result.getData());
+        } catch (RuntimeException ex) {
+            view.setStatusMessage(message(ex), true);
+        }
+    }
+
+    public void onCreateInvoice(String appointmentId) {
+        if (appointmentId == null || appointmentId.isBlank()) {
+            view.setStatusMessage("Enter a completed appointment id.", true);
+            return;
+        }
+        try {
+            Result result = billingService.createInvoice(new InvoiceRequest(appointmentId.trim(),
+                    new service.dto.InvoiceItemDraft[0], Money.ZERO));
+            if (!result.isSuccess()) {
+                view.setStatusMessage(result.getMessage(), true);
+                return;
+            }
+            InvoiceSnapshot snapshot = (InvoiceSnapshot) result.getData();
+            showSnapshot(snapshot);
+            view.setStatusMessage("Invoice created: " + snapshot.id(), false);
+        } catch (Exception ex) {
+            view.setStatusMessage(message(ex), true);
+        }
+    }
+
+    private void showSnapshot(InvoiceSnapshot snapshot) {
+        currentInvoice = new Invoice(snapshot.id());
+        view.setInvoiceHeader(snapshot.id(), "Patient " + snapshot.patientId(), snapshot.status().name());
+        InvoiceItemView[] invoiceItems = snapshot.items();
+        Object[][] rows = new Object[invoiceItems.length][4];
+        for (int i = 0; i < invoiceItems.length; i++) {
+            rows[i][0] = invoiceItems[i].description();
+            rows[i][1] = invoiceItems[i].quantity();
+            rows[i][2] = invoiceItems[i].unitPrice().toString();
+            rows[i][3] = invoiceItems[i].amount().toString();
+        }
+        view.setInvoiceItems(rows);
+        view.setPaymentSummary(snapshot.subtotal().toString(), snapshot.discount().toString(), snapshot.total().toString(),
+                snapshot.paid().toString(), snapshot.remaining().toString());
+        Result historyResult = billingService.paymentHistory(snapshot.id());
+        StringBuilder history = new StringBuilder();
+        if (historyResult.isSuccess()) {
+            List historyItems = (List) historyResult.getData();
+            for (Object value : historyItems) {
+                PaymentView payment = (PaymentView) value;
+                if (history.length() > 0) history.append('\n');
+                history.append(payment.recordedAt()).append(" — ").append(payment.amount()).append(" (").append(payment.method()).append(')');
+            }
+        }
+        view.setPaymentHistory(history.toString());
+    }
+
+    private static String message(Exception ex) {
+        return ex.getMessage() == null ? "Billing operation could not be completed." : ex.getMessage();
     }
 }

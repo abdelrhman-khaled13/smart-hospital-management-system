@@ -32,4 +32,8 @@ public interface PharmacyService {
     Result addMedication(MedicationDraft draft) throws StorageException;
 
     Result addStock(String medicationId, int quantity) throws StorageException;
+
+    default Result dispense(String prescriptionId) throws StorageException {
+        return dispense(new DispenseRequest(prescriptionId, new service.dto.DispenseLine[0]));
+    }
 }

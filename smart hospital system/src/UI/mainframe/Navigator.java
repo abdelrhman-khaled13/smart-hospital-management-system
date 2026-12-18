@@ -5,6 +5,12 @@ import UI.consultation.ConsultationPanel;
 import UI.pharmacy.PharmacyPanel;
 import UI.billing.BillingPanel;
 import UI.reports.ReportsPanel;
+import UI.screen.dashboard.DashboardPanel;
+import UI.screen.patients.PatientsPanel;
+import UI.screen.appointments.AppointmentsPanel;
+import UI.screen.queue.QueuePanel;
+import UI.screen.doctors.DoctorsPanel;
+import UI.screen.users.UsersPanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -27,7 +33,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 
@@ -35,7 +40,7 @@ public final class Navigator {
 
     
     public record Destination(String id, String title, String subtitle, String icon,
-                              Supplier<JComponent> factory, BooleanSupplier visible) {
+                              Supplier factory, BooleanSupplier visible) {
         public Destination {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(title, "title");
@@ -47,7 +52,7 @@ public final class Navigator {
 
         
         public Destination(String id, String title, String subtitle, String icon,
-                           Supplier<JComponent> factory) {
+                           Supplier factory) {
             this(id, title, subtitle, icon, factory, () -> true);
         }
     }
@@ -61,10 +66,15 @@ public final class Navigator {
         }
     }
 
-    private final Map<String, Destination> destinations = new LinkedHashMap<>();
-    private final Map<String, JComponent> screens = new LinkedHashMap<>();
-    private final Map<String, JToggleButton> buttons = new LinkedHashMap<>();
-    private final List<Consumer<Destination>> listeners = new ArrayList<>();
+    @FunctionalInterface
+    public interface DestinationListener {
+        void destinationChanged(Destination destination);
+    }
+
+    private final Map destinations = new LinkedHashMap();
+    private final Map screens = new LinkedHashMap();
+    private final Map buttons = new LinkedHashMap();
+    private final List listeners = new ArrayList();
 
     private final CardLayout cards = new CardLayout();
     private final JPanel content = new JPanel(cards);
@@ -78,6 +88,13 @@ public final class Navigator {
         menu.setOpaque(false);
         menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
         menu.getAccessibleContext().setAccessibleName("Main navigation");
+
+        register(new Destination("overview", "Overview", "Hospital activity at a glance", "⌂", DashboardPanel::new));
+        register(new Destination("patients", "Patients", "Register and find patients", "♙", PatientsPanel::new));
+        register(new Destination("appointments", "Appointments", "Book and manage appointments", "▦", AppointmentsPanel::new));
+        register(new Destination("queue", "Patient Queue", "Check in and call waiting patients", "☰", QueuePanel::new));
+        register(new Destination("doctors", "Doctors", "Manage doctors and departments", "⚕", DoctorsPanel::new));
+        register(new Destination("users", "Users", "Manage staff accounts", "♧", UsersPanel::new));
 
         register(new Destination(
                 "consultation",
@@ -125,8 +142,8 @@ public final class Navigator {
 
     public void replaceFactory(
             String id,
-            Supplier<? extends JComponent> factory) {
-        Destination current = destinations.get(id);
+            Supplier factory) {
+        Destination current = (Destination) destinations.get(id);
         if (current == null) {
             throw new IllegalArgumentException("Unknown screen: " + id);
         }
@@ -136,7 +153,16 @@ public final class Navigator {
         factory::get, current.visible()));
     }
 
-    public void addListener(Consumer<Destination> listener) {
+    public void setVisibleWhen(String id, BooleanSupplier visible) {
+        Destination current = (Destination) destinations.get(id);
+        if (current == null) throw new IllegalArgumentException("Unknown screen: " + id);
+        Objects.requireNonNull(visible, "visible");
+        destinations.put(id, new Destination(current.id(), current.title(), current.subtitle(), current.icon(),
+                current.factory(), visible));
+        refreshMenu();
+    }
+
+    public void addListener(DestinationListener listener) {
         listeners.add(listener);
     }
 
@@ -144,7 +170,7 @@ public final class Navigator {
 
    
     public boolean navigateTo(String id) {
-        Destination destination = destinations.get(id);
+        Destination destination = (Destination) destinations.get(id);
         if (destination == null) {
             throw new IllegalArgumentException("Unknown screen: " + id);
         }
@@ -155,30 +181,31 @@ public final class Navigator {
             notifyShown(id);
             return true;
         }
-        JComponent previous = currentId == null ? null : screens.get(currentId);
+        JComponent previous = currentId == null ? null : (JComponent) screens.get(currentId);
         if (previous instanceof ScreenLifecycle lifecycle) {
             lifecycle.onHide();
         }
 
-        JComponent screen = screens.get(id);
+        JComponent screen = (JComponent) screens.get(id);
         if (screen == null) {
-            screen = destination.factory().get();
+            screen = (JComponent) destination.factory().get();
             screens.put(id, screen);
             content.add(screen, id);
         }
         currentId = id;
         cards.show(content, id);
-        buttons.get(id).setSelected(true);
+        ((JToggleButton) buttons.get(id)).setSelected(true);
         notifyShown(id);
-        for (Consumer<Destination> listener : listeners) {
-            listener.accept(destination);
+        for (Object value : listeners) {
+            ((DestinationListener) value).destinationChanged(destination);
         }
         return true;
     }
 
     
     public boolean navigateToFirstVisible() {
-        for (Destination destination : destinations.values()) {
+        for (Object value : destinations.values()) {
+            Destination destination = (Destination) value;
             if (destination.visible().getAsBoolean()) {
                 return navigateTo(destination.id());
             }
@@ -191,17 +218,19 @@ public final class Navigator {
     }
 
     public Destination current() {
-        return currentId == null ? null : destinations.get(currentId);
+        return currentId == null ? null : (Destination) destinations.get(currentId);
     }
 
     
     public void refreshMenu() {
-        for (Map.Entry<String, Destination> entry : destinations.entrySet()) {
-            boolean visible = entry.getValue().visible().getAsBoolean();
-            JToggleButton button = buttons.get(entry.getKey());
+        for (Object value : destinations.entrySet()) {
+            Map.Entry entry = (Map.Entry) value;
+            Destination destination = (Destination) entry.getValue();
+            boolean visible = destination.visible().getAsBoolean();
+            JToggleButton button = (JToggleButton) buttons.get(entry.getKey());
             button.setVisible(visible);
         }
-        if (currentId != null && !destinations.get(currentId).visible().getAsBoolean()) {
+        if (currentId != null && !((Destination) destinations.get(currentId)).visible().getAsBoolean()) {
             currentId = null;
         }
         menu.revalidate();
@@ -210,7 +239,7 @@ public final class Navigator {
 
     
     public void reset() {
-        JComponent shown = currentId == null ? null : screens.get(currentId);
+        JComponent shown = currentId == null ? null : (JComponent) screens.get(currentId);
         if (shown instanceof ScreenLifecycle lifecycle) {
             lifecycle.onHide();
         }

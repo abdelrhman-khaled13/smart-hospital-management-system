@@ -1,9 +1,11 @@
-﻿package UI.screen.users;
+package UI.screen.users;
 
 import common.Result;
 import domain.people.AccountFactory;
 import domain.people.UserAccount;
 import security.AuthService;
+import security.AuthorizationGuard;
+import security.Permission;
 import security.Role;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,17 +17,21 @@ public class UsersPresenter {
     // BONUS: Simple Factory
     private final AccountFactory factory = new AccountFactory();
 
-    // Simple local list for displaying created users on the screen.
-    private final List<UserAccount> users = new ArrayList<UserAccount>();
-    private int counter = 1;
+    private final AuthorizationGuard guard;
 
     public UsersPresenter(UsersView view, AuthService authService) {
+        this(view, authService, null);
+    }
+
+    public UsersPresenter(UsersView view, AuthService authService, AuthorizationGuard guard) {
         this.view = view;
         this.authService = authService;
+        this.guard = guard;
     }
 
     public void onCreateUser() {
         try {
+            if (guard != null) guard.require(Permission.USER_MANAGE);
             // 1) read data from the screen
             String username = view.getUsername();
             String password = view.getPassword();
@@ -35,27 +41,34 @@ public class UsersPresenter {
             Role role = Role.valueOf(roleText);
 
             // 3) create a new account using Factory
-            String id = "U" + counter;
+            String id = String.format("USR-%04d", authService.accounts().length + 1);
             UserAccount account = factory.createAccount(id, username, "", "", role);
 
             // 4) ask AuthService to hash password and save account
-            Result<UserAccount> result = authService.registerAccount(account, password);
+            Result result = authService.registerAccount(account, password);
 
             if (result.isSuccess()) {
-                counter = counter + 1;
-                users.add(result.getData());
-                view.showMessage("User created: " + result.getData().getUsername());
-                view.showUsers(users);
+                view.showMessage("User created: " + ((UserAccount) result.getData()).getUsername());
+                refresh();
             } else {
                 view.showError(result.getMessage());
             }
 
         } catch (IllegalArgumentException ex) {
             view.showError("Invalid input. Please check the selected role.");
+        } catch (SecurityException ex) {
+            view.showError(ex.getMessage());
         }
     }
 
     public void refresh() {
-        view.showUsers(users);
+        try {
+            if (guard != null) guard.require(Permission.USER_MANAGE);
+            List users = new ArrayList();
+            for (UserAccount account : authService.accounts()) users.add(account);
+            view.showUsers(users);
+        } catch (SecurityException ex) {
+            view.showError(ex.getMessage());
+        }
     }
 }

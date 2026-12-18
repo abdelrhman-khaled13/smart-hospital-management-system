@@ -5,7 +5,7 @@ import java.util.List;
 public interface QueueView {
     String getAppointmentId();
     String getDoctorId();
-    void showQueue(List<QueueEntry> entries);
+    void showQueue(List entries);
     void showMessage(String msg);
     void showError(String msg);
 }

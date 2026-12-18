@@ -8,4 +8,8 @@ public interface ReportService {
 
 
     Result generate(ReportType type, LocalDate from, LocalDate to);
+
+    default Result generateSummary() {
+        return generate(ReportType.FINANCIAL_SUMMARY, null, null);
+    }
 }

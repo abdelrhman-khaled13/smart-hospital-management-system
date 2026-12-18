@@ -1,4 +1,4 @@
-﻿package UI.screen.patients;
+package UI.screen.patients;
 
 import common.Result;
 import common.ValidationResult;
@@ -48,38 +48,40 @@ public class PatientsPresenter {
                 return;
             }
 
-            Result<Patient> result = patientService.register(patient);
+            Result result = patientService.register(patient);
 
             if (result.isSuccess()) {
                 idCounter = idCounter + 1; //
-                view.showMessage("Patient saved: " + result.getData().getId());
+                view.showMessage("Patient saved: " + ((Patient) result.getData()).getId());
                 view.clearForm();
                 loadPatients();
             } else {
                 view.showError(result.getMessage());
             }
 
+        } catch (java.time.format.DateTimeParseException ex) {
+            view.showError("Invalid date. Use yyyy-MM-dd.");
         } catch (Exception ex) {
-            view.showError("Invalid input. Check date format (yyyy-MM-dd).");
+            view.showError(ex.getMessage() == null ? "Could not save the patient." : ex.getMessage());
         }
     }
 
     public void onSearch() {
-        Result<List<Patient>> result = patientService.search(view.getSearchKeyword());
+        Result result = patientService.search(view.getSearchKeyword());
         if (result.isSuccess()) {
-            view.showPatients(result.getData());
+            view.showPatients((List) result.getData());
         } else {
             view.showError(result.getMessage());
         }
     }
 
     public void loadPatients() {
-        Result<List<Patient>> result = patientService.getAll();
+        Result result = patientService.getAll();
         if (result.isSuccess()) {
-            view.showPatients(result.getData());
+            view.showPatients((List) result.getData());
         } else {
             view.showError(result.getMessage());
-            view.showPatients(new ArrayList<Patient>());
+            view.showPatients(new ArrayList());
         }
     }
 }

@@ -41,6 +41,8 @@ public class BillingPanel extends JPanel implements BillingView {
     private final JLabel remainingValue = new JLabel("EGP 0");
 
     private final JTextField paymentField = new JTextField(10);
+    private final JTextField appointmentIdField = new JTextField(10);
+    private final JTextField invoiceIdField = new JTextField(10);
     private final JTextArea historyArea = new JTextArea(6, 20);
     private final JLabel statusLabel = new JLabel(" ");
 
@@ -67,7 +69,23 @@ public class BillingPanel extends JPanel implements BillingView {
         left.add(patientLabel);
 
         header.add(left, BorderLayout.WEST);
-        header.add(invoiceStatusLabel, BorderLayout.EAST);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        JButton createInvoiceButton = new JButton("Create from Visit");
+        createInvoiceButton.addActionListener(e -> {
+            if (presenter != null) presenter.onCreateInvoice(appointmentIdField.getText());
+        });
+        JButton loadInvoiceButton = new JButton("Load Invoice");
+        loadInvoiceButton.addActionListener(e -> {
+            if (presenter != null) presenter.onLoadInvoice(invoiceIdField.getText());
+        });
+        actions.add(new JLabel("Completed visit:"));
+        actions.add(appointmentIdField);
+        actions.add(createInvoiceButton);
+        actions.add(new JLabel("Invoice:"));
+        actions.add(invoiceIdField);
+        actions.add(loadInvoiceButton);
+        actions.add(invoiceStatusLabel);
+        header.add(actions, BorderLayout.EAST);
         return header;
     }
 

@@ -18,4 +18,18 @@ public interface PatientService {
     Result getById(String patientId);
 
     Result search(PatientQuery query);
+
+    default Result register(domain.people.Patient patient) throws StorageException {
+        if (patient == null) return Result.fail(common.ErrorCode.VALIDATION_FAILED, "Patient is required.");
+        return register(new PatientDraft(patient.getName(), patient.getPhone(), patient.getAddress(),
+                patient.getDateOfBirth(), patient.getEmergencyContact(), null, null));
+    }
+
+    default Result search(String text) {
+        return search(new PatientQuery(text, service.dto.ActiveFilter.ANY, PatientQuery.Sort.NAME));
+    }
+
+    default Result getAll() {
+        return search(PatientQuery.all());
+    }
 }

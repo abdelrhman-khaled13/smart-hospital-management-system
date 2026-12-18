@@ -27,6 +27,11 @@ public class LoginPanel extends JPanel implements LoginView {
         c.gridx = 0; c.gridy = 0; c.gridwidth = 2;
         add(title, c);
 
+        c.gridy++;
+        JLabel demoHint = new JLabel("Demo sign-in: admin / Admin123!");
+        demoHint.setForeground(new Color(90, 100, 112));
+        add(demoHint, c);
+
         c.gridwidth = 1; c.gridy++;
         add(new JLabel("Username:"), c);
         c.gridx = 1;

@@ -24,10 +24,10 @@ public final class Store {
 
    
     public static final class Snapshot {
-        private final List<String[]> rows;
+        private final List rows;
         private final boolean dirty;
 
-        private Snapshot(List<String[]> rows, boolean dirty) {
+        private Snapshot(List rows, boolean dirty) {
             this.rows = rows;
             this.dirty = dirty;
         }
@@ -39,7 +39,7 @@ public final class Store {
     private final Path file;
     private final Path backup;
     private final RowCodec codec;
-    private final Map<String, Entity> items = new LinkedHashMap<>();
+    private final Map items = new LinkedHashMap();
 
     private boolean dirty;
     private boolean primaryTrusted;
@@ -51,7 +51,7 @@ public final class Store {
     }
 
     
-    public Store(String name, Path file, Path backup, RowCodec codec, Supplier<List<Entity>> seed) {
+    public Store(String name, Path file, Path backup, RowCodec codec, Supplier seed) {
         this.name = Objects.requireNonNull(name, "name");
         this.file = Objects.requireNonNull(file, "file");
         this.backup = Objects.requireNonNull(backup, "backup");
@@ -66,17 +66,18 @@ public final class Store {
     }
 
     
-    public synchronized List<Entity> findAll() {
-        return new ArrayList<>(items.values());
+    public synchronized List findAll() {
+        return new ArrayList(items.values());
     }
 
-    public synchronized Optional<Entity> findById(String id) {
+    public synchronized Optional findById(String id) {
         return Optional.ofNullable(items.get(id));
     }
 
-    public synchronized List<Entity> find(Predicate<Entity> filter) {
-        List<Entity> result = new ArrayList<>();
-        for (Entity item : items.values()) {
+    public synchronized List find(Predicate filter) {
+        List result = new ArrayList();
+        for (Object stored : items.values()) {
+            Entity item = (Entity) stored;
             if (filter.test(item)) {
                 result.add(item);
             }
@@ -131,9 +132,10 @@ public final class Store {
         if (!dirty) {
             return;
         }
-        List<String[]> rows = new ArrayList<>(items.size() + 1);
+        List rows = new ArrayList(items.size() + 1);
         rows.add(codec.header().toArray(new String[0]));
-        for (Entity item : items.values()) {
+        for (Object stored : items.values()) {
+            Entity item = (Entity) stored;
             rows.add(codec.toRow(item));
         }
         SafeFileWriter.writeAtomically(file, backup, Csv.format(rows), primaryTrusted);
@@ -144,8 +146,9 @@ public final class Store {
     // ---- Memento ----
 
     public synchronized Snapshot snapshot() {
-        List<String[]> rows = new ArrayList<>(items.size());
-        for (Entity item : items.values()) {
+        List rows = new ArrayList(items.size());
+        for (Object stored : items.values()) {
+            Entity item = (Entity) stored;
             rows.add(codec.toRow(item));
         }
         return new Snapshot(rows, dirty);
@@ -154,7 +157,8 @@ public final class Store {
     public synchronized void restore(Snapshot snapshot) {
         Objects.requireNonNull(snapshot, "snapshot");
         items.clear();
-        for (String[] row : snapshot.rows) {
+        for (Object savedRow : snapshot.rows) {
+            String[] row = (String[]) savedRow;
             Entity entity = codec.fromRow(row);
             items.put(entity.getId(), entity);
         }
@@ -176,10 +180,10 @@ public final class Store {
 
     private enum Status { MISSING, OK, UNREADABLE }
 
-    private record Attempt(Status status, List<Entity> entities, String problem) {
+    private record Attempt(Status status, List entities, String problem) {
     }
 
-    private void load(Supplier<List<Entity>> seed) {
+    private void load(Supplier seed) {
         Attempt primary = tryRead(file);
         if (primary.status() == Status.OK) {
             adopt(primary.entities(), LoadSource.PRIMARY, false, true, null);
@@ -207,7 +211,7 @@ public final class Store {
             warning = name + ": backup is damaged (" + fallback.problem() + "); starting fresh.";
         }
 
-        List<Entity> seeded = seed.get();
+        List seeded = (List) seed.get();
         if (seeded != null && !seeded.isEmpty()) {
             adopt(seeded, LoadSource.SEED, true, !primaryBad, warning);
         } else {
@@ -215,9 +219,10 @@ public final class Store {
         }
     }
 
-    private void adopt(List<Entity> entities, LoadSource source, boolean needsWrite, boolean trusted, String warning) {
+    private void adopt(List entities, LoadSource source, boolean needsWrite, boolean trusted, String warning) {
         items.clear();
-        for (Entity entity : entities) {
+        for (Object value : entities) {
+            Entity entity = (Entity) value;
             items.put(entity.getId(), entity);
         }
         this.loadSource = source;
@@ -234,26 +239,27 @@ public final class Store {
     private Attempt tryRead(Path path) {
         String content;
         try {
-            Optional<String> read = SafeFileWriter.read(path);
+            Optional read = SafeFileWriter.read(path);
             if (read.isEmpty()) {
                 return new Attempt(Status.MISSING, List.of(), null);
             }
-            content = read.get();
+            content = (String) read.get();
         } catch (StorageException e) {
             return new Attempt(Status.UNREADABLE, List.of(), e.getMessage());
         }
 
         try {
-            List<String[]> rows = Csv.parse(content);
+            List rows = Csv.parse(content);
             if (rows.isEmpty()) {
                 throw new IllegalArgumentException("file is empty");
             }
-            if (!List.of(rows.get(0)).equals(codec.header())) {
-                throw new IllegalArgumentException("unexpected header " + List.of(rows.get(0)));
+            String[] header = (String[]) rows.get(0);
+            if (!List.of(header).equals(codec.header())) {
+                throw new IllegalArgumentException("unexpected header " + List.of(header));
             }
-            Map<String, Entity> loaded = new LinkedHashMap<>();
+            Map loaded = new LinkedHashMap();
             for (int i = 1; i < rows.size(); i++) {
-                String[] row = rows.get(i);
+                String[] row = (String[]) rows.get(i);
                 if (row.length == 1 && row[0].isEmpty()) {
                     continue; // blank line
                 }
@@ -262,7 +268,7 @@ public final class Store {
                     throw new IllegalArgumentException("duplicate id " + entity.getId());
                 }
             }
-            return new Attempt(Status.OK, new ArrayList<>(loaded.values()), null);
+            return new Attempt(Status.OK, new ArrayList(loaded.values()), null);
         } catch (RuntimeException e) {
             return new Attempt(Status.UNREADABLE, List.of(), e.getMessage());
         }

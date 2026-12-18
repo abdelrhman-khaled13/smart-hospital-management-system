@@ -1,4 +1,4 @@
-﻿package UI.screen.doctors;
+package UI.screen.doctors;
 
 import common.Money;
 import common.Result;
@@ -34,10 +34,10 @@ public class DoctorsPresenter {
             doctor.setPhone(phone);
             doctor.setSpecialty(specialty);
             doctor.setDepartmentId(departmentId);
-            doctor.setConsultationFee(new Money(feeValue));
+            doctor.setConsultationFee(Money.parse(feeText));
             doctor.setActive(true);
 
-            Result<Doctor> result = service.addDoctor(doctor);
+            Result result = service.addDoctor(doctor);
             if (result.isSuccess()) {
                 docCounter = docCounter + 1;
                 view.showMessage("Doctor added.");
@@ -46,7 +46,7 @@ public class DoctorsPresenter {
                 view.showError(result.getMessage());
             }
         } catch (Exception ex) {
-            view.showError("Invalid doctor data. Please check the fields.");
+            view.showError(ex.getMessage() == null ? "Invalid doctor data. Please check the fields." : ex.getMessage());
         }
     }
 
@@ -59,7 +59,7 @@ public class DoctorsPresenter {
             dep.setDescription("");
             dep.setActive(true);
 
-            Result<Department> result = service.addDepartment(dep);
+            Result result = service.addDepartment(dep);
             if (result.isSuccess()) {
                 depCounter = depCounter + 1;
                 view.showMessage("Department added.");
@@ -68,19 +68,19 @@ public class DoctorsPresenter {
                 view.showError(result.getMessage());
             }
         } catch (Exception ex) {
-            view.showError("Invalid department data.");
+            view.showError(ex.getMessage() == null ? "Invalid department data." : ex.getMessage());
         }
     }
 
     public void refresh() {
-        Result<List<Doctor>> doctorsResult = service.getAllDoctors();
+        Result doctorsResult = service.getAllDoctors();
         if (doctorsResult.isSuccess()) {
-            view.showDoctors(doctorsResult.getData());
+            view.showDoctors((List) doctorsResult.getData());
         }
 
-        Result<List<Department>> depResult = service.getAllDepartments();
+        Result depResult = service.getAllDepartments();
         if (depResult.isSuccess()) {
-            view.showDepartments(depResult.getData());
+            view.showDepartments((List) depResult.getData());
         }
     }
 }

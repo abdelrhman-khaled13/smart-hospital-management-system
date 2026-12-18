@@ -18,6 +18,10 @@ public interface QueueService {
 
     Result startConsultation(String queueEntryId) throws StorageException;
 
+    default Result startConsultationForAppointment(String appointmentId) throws StorageException {
+        return Result.fail(common.ErrorCode.NOT_FOUND, "Queue token was not found for this appointment.");
+    }
+
 
     Result markNoResponse(String queueEntryId) throws StorageException;
 
@@ -26,4 +30,12 @@ public interface QueueService {
     Result closeToken(String appointmentId) throws StorageException;
 
     Result stats();
+
+    default Result checkInPatient(String appointmentId) throws StorageException {
+        return checkIn(appointmentId, Priority.NORMAL);
+    }
+
+    default Result getWaitingQueue() {
+        return currentQueue();
+    }
 }

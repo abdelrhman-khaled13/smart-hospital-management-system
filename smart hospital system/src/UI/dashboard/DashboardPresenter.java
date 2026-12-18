@@ -16,7 +16,7 @@ public class DashboardPresenter {
 
     public void load() {
         try {
-            Map<String, Integer> counters = service.getCounters();
+            Map counters = service.getCounters();
             view.showCounters(counters);
         } catch (Exception ex) {
             view.showError("Could not load dashboard: " + ex.getMessage());

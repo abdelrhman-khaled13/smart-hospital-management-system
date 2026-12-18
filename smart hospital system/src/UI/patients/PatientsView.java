@@ -10,7 +10,7 @@ public interface PatientsView {
     String getDobText();
     String getEmergencyContact();
     String getSearchKeyword();
-    void showPatients(List<Patient> patients);
+    void showPatients(List patients);
     void showMessage(String message);
     void showError(String message);
     void clearForm();

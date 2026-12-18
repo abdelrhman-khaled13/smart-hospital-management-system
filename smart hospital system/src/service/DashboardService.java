@@ -13,4 +13,17 @@ public interface DashboardService {
     Result weeklyOverview(LocalDate weekStart);
 
     Result recentActivity(int limit);
+
+    default java.util.Map getCounters() {
+        java.util.Map counters = new java.util.LinkedHashMap();
+        Result result = snapshot(LocalDate.now());
+        if (result.isSuccess() && result.getValue() instanceof service.dto.DashboardSnapshot) {
+            service.dto.DashboardSnapshot snapshot = (service.dto.DashboardSnapshot) result.getValue();
+            counters.put("patients", snapshot.registeredPatients());
+            counters.put("appointmentsToday", snapshot.appointmentsToday());
+            counters.put("waiting", snapshot.waitingPatients());
+            counters.put("completed", snapshot.completedConsultations());
+        }
+        return counters;
+    }
 }

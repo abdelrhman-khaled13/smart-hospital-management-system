@@ -5,7 +5,7 @@ import java.math.RoundingMode;
 import java.util.Objects;
 
 
-public final class Money implements Comparable<Money> {
+public final class Money {
 
     public static final String CURRENCY = "EGP";
     public static final Money ZERO = new Money(0L);
@@ -120,7 +120,6 @@ public final class Money implements Comparable<Money> {
         return toBigDecimal().toPlainString();
     }
 
-    @Override
     public int compareTo(Money other) {
         return Long.compare(minor, other.minor);
     }

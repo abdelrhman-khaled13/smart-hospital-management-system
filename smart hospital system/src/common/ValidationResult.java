@@ -5,10 +5,10 @@ import java.util.Collections;
 import java.util.List;
 
 public final class ValidationResult {
-    private final List<String> errors;
+    private final List errors;
 
-    private ValidationResult(List<String> errors) {
-        this.errors = Collections.unmodifiableList(new ArrayList<>(errors));
+    private ValidationResult(List errors) {
+        this.errors = Collections.unmodifiableList(new ArrayList(errors));
     }
 
     public static ValidationResult valid() {
@@ -19,7 +19,7 @@ public final class ValidationResult {
         return new ValidationResult(List.of(error));
     }
 
-    public static ValidationResult of(List<String> errors) {
+    public static ValidationResult of(List errors) {
         return new ValidationResult(errors == null ? List.of() : errors);
     }
 
@@ -27,12 +27,16 @@ public final class ValidationResult {
         return errors.isEmpty();
     }
 
-    public List<String> getErrors() {
+    public List getErrors() {
         return errors;
     }
 
     public String firstError() {
-        return errors.isEmpty() ? null : errors.get(0);
+        return errors.isEmpty() ? null : (String) errors.get(0);
+    }
+
+    public String getFirstError() {
+        return firstError();
     }
 
     public String joined() {

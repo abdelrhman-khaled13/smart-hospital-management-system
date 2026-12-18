@@ -59,7 +59,7 @@ public final class FormField extends JPanel {
     }
 
     public static FormField combo(String label, Object... items) {
-        return new FormField(label, new JComboBox<>(items));
+        return new FormField(label, new JComboBox(items));
     }
 
     

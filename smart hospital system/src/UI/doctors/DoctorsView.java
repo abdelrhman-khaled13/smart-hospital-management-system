@@ -11,8 +11,8 @@ public interface DoctorsView {
     String getDepartmentId();
     String getFeeText();
     String getDepartmentName();
-    void showDoctors(List<Doctor> doctors);
-    void showDepartments(List<Department> departments);
+    void showDoctors(List doctors);
+    void showDepartments(List departments);
     void showMessage(String message);
     void showError(String message);
 }

@@ -30,8 +30,8 @@ public final class BarChartPanel extends JPanel {
     private static final int PAD_TOP = 14;
     private static final int PAD_BOTTOM = 44;
 
-    private List<String> categories = List.of();
-    private final List<Series> series = new ArrayList<>();
+    private List categories = List.of();
+    private final List series = new ArrayList();
     private String emptyMessage = "No data for this period.";
 
     public BarChartPanel() {
@@ -41,8 +41,9 @@ public final class BarChartPanel extends JPanel {
     }
 
     
-    public void setData(List<String> categories, List<Series> newSeries) {
-        for (Series s : newSeries) {
+    public void setData(List categories, List newSeries) {
+        for (Object value : newSeries) {
+            Series s = (Series) value;
             if (s.values().length != categories.size()) {
                 throw new IllegalArgumentException("Series '" + s.name() + "' has " + s.values().length
                         + " values but there are " + categories.size() + " categories");
@@ -103,7 +104,8 @@ public final class BarChartPanel extends JPanel {
             int barWidth = (int) Math.max(6, Math.min(44, slot * 0.55));
             for (int c = 0; c < categories.size(); c++) {
                 int x = plotLeft + (int) Math.round(slot * c + (slot - barWidth) / 2);
-                for (Series s : series) {
+                for (Object value : series) {
+                    Series s = (Series) value;
                     int h = (int) Math.round(plotHeight * s.values()[c] / axisMax);
                     if (h <= 0) {
                         continue;
@@ -114,7 +116,7 @@ public final class BarChartPanel extends JPanel {
                         g2.fillRect(x, baseline - 8, barWidth, 8); // square off the bottom corners
                     }
                 }
-                String name = categories.get(c);
+                String name = (String) categories.get(c);
                 g2.setColor(Theme.TEXT_MUTED);
                 g2.drawString(name, x + (barWidth - fm.stringWidth(name)) / 2, baseline + fm.getAscent() + 6);
             }
@@ -122,7 +124,8 @@ public final class BarChartPanel extends JPanel {
             // legend
             int lx = plotLeft;
             int ly = getHeight() - 8;
-            for (Series s : series) {
+            for (Object value : series) {
+                Series s = (Series) value;
                 g2.setColor(s.color());
                 g2.fillRoundRect(lx, ly - 9, 10, 10, 3, 3);
                 g2.setColor(Theme.TEXT_MUTED);
@@ -136,7 +139,8 @@ public final class BarChartPanel extends JPanel {
 
     private double maxValue() {
         double max = 0;
-        for (Series s : series) {
+        for (Object value : series) {
+            Series s = (Series) value;
             for (double v : s.values()) {
                 max = Math.max(max, v);
             }
@@ -161,10 +165,11 @@ public final class BarChartPanel extends JPanel {
 
     private String describe() {
         StringBuilder sb = new StringBuilder();
-        for (Series s : series) {
+        for (Object value : series) {
+            Series s = (Series) value;
             sb.append(s.name()).append(": ");
             for (int i = 0; i < categories.size(); i++) {
-                sb.append(categories.get(i)).append(' ').append(formatValue(s.values()[i]));
+                sb.append((String) categories.get(i)).append(' ').append(formatValue(s.values()[i]));
                 sb.append(i < categories.size() - 1 ? ", " : ". ");
             }
         }

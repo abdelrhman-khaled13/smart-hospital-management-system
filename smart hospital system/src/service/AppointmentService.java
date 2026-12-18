@@ -38,4 +38,17 @@ public interface AppointmentService {
 
 
     Result slots(String doctorId, LocalDate date);
+
+    default Result book(domain.scheduling.Appointment appointment) throws StorageException {
+        if (appointment == null || appointment.getSlot() == null) {
+            return Result.fail(common.ErrorCode.VALIDATION_FAILED, "Appointment and time slot are required.");
+        }
+        return book(new BookingRequest(appointment.getPatientId(), appointment.getDoctorId(),
+                appointment.getDepartmentId(), appointment.getSlot().getDate().atTime(appointment.getSlot().getStart()),
+                appointment.getSlot().getDate().atTime(appointment.getSlot().getEnd()), appointment.getReason()));
+    }
+
+    default Result getAll() {
+        return onDate(LocalDate.now());
+    }
 }
