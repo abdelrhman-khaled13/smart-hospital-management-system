@@ -1,33 +1,29 @@
-package com.careflow.service;
+package service;
 
-import com.careflow.common.Result;
-import com.careflow.common.StorageException;
-import com.careflow.domain.people.Doctor;
-import com.careflow.domain.scheduling.Department;
-import com.careflow.service.dto.DepartmentDraft;
-import com.careflow.service.dto.DoctorDraft;
-import com.careflow.service.dto.DoctorQuery;
-import java.util.List;
+import common.Result;
+import common.StorageException;
+import service.dto.DepartmentDraft;
+import service.dto.DoctorDraft;
+import service.dto.DoctorQuery;
 
-/** Doctors, their schedules and fees, and departments (section 4.2 of the brief). */
+
 public interface DoctorService {
 
-    /** Refusals: VALIDATION_FAILED (bad hours, slot length, fee), NOT_FOUND (department). */
-    Result<Doctor> addDoctor(DoctorDraft draft) throws StorageException;
 
-    Result<Doctor> updateDoctor(String doctorId, DoctorDraft draft) throws StorageException;
+    Result addDoctor(DoctorDraft draft) throws StorageException;
 
-    /** Deactivated doctors cannot be booked; existing appointments are kept. */
-    Result<Doctor> setActive(String doctorId, boolean active) throws StorageException;
+    Result updateDoctor(String doctorId, DoctorDraft draft) throws StorageException;
 
-    Result<Doctor> getById(String doctorId);
 
-    Result<List<Doctor>> search(DoctorQuery query);
+    Result setActive(String doctorId, boolean active) throws StorageException;
 
-    /** Refusals: VALIDATION_FAILED, CONFLICT (duplicate name). */
-    Result<Department> addDepartment(DepartmentDraft draft) throws StorageException;
+    Result getById(String doctorId);
 
-    Result<Department> updateDepartment(String departmentId, DepartmentDraft draft) throws StorageException;
+    Result search(DoctorQuery query);
 
-    Result<List<Department>> listDepartments();
+    Result addDepartment(DepartmentDraft draft) throws StorageException;
+
+    Result updateDepartment(String departmentId, DepartmentDraft draft) throws StorageException;
+
+    Result listDepartments();
 }

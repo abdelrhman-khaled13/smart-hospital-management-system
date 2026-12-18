@@ -1,10 +1,6 @@
-package com.careflow.security;
+package security;
 
-/**
- * Every operation the system can refuse. One constant per user-visible capability, so a
- * Secured*Service proxy can guard each method with exactly one permission.
- * Owner: P1. Add a constant here, then grant it in {@link Role}; nothing else changes (OCP).
- */
+
 public enum Permission {
 
     // Patients

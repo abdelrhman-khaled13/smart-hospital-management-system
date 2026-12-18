@@ -1,15 +1,8 @@
-package com.careflow.security;
+package security;
 
-import static com.careflow.security.Permission.*;
+import static security.Permission.*;
 
-/**
- * The five system users from the project brief and the permissions each one holds.
- * This enum is the single permission matrix; AuthorizationGuard only asks {@link #can}.
- * Owner: P1.
- *
- * Design note: ADMINISTRATOR is read-only on clinical and financial screens (it sees every
- * navigation item, as in the brief's mockups, but cannot prescribe, dispense or take payments).
- */
+
 public enum Role {
 
     ADMINISTRATOR("Administrator",
@@ -70,7 +63,6 @@ public enum Role {
         return displayName;
     }
 
-    /** Defensive copy; handy for the Navigator to decide which screens to show. */
     public Permission[] permissions() {
         return permissions.clone();
     }

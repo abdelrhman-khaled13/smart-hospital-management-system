@@ -1,10 +1,8 @@
-package com.careflow.service;
+package service;
 
-import com.careflow.domain.people.Doctor;
-import java.util.Optional;
+import domain.people.Doctor;
 
-/** Interface Segregation: the booking rules only need to find a doctor. */
 public interface DoctorLookup {
 
-    Optional<Doctor> findById(String doctorId);
+    Doctor findById(String doctorId);
 }
