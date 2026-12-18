@@ -18,22 +18,22 @@ public final class UnitOfWork {
 
     private static final Logger LOG = Logging.get(UnitOfWork.class);
 
-    private final List<Store<?>> stores = new ArrayList<>();
+    private final List<Store> stores = new ArrayList<>();
     private final ReentrantLock lock = new ReentrantLock();
 
-    // The fields below are only touched while holding the lock.
+    
     private int depth;
     private boolean rollbackOnly;
-    private Map<Store<?>, Store.Snapshot> snapshots = new LinkedHashMap<>();
+    private Map<Store, Store.Snapshot> snapshots = new LinkedHashMap<>();
     private final List<Runnable> afterCommit = new ArrayList<>();
 
-    public UnitOfWork(Store<?>... stores) {
-        for (Store<?> store : stores) {
+    public UnitOfWork(Store... stores) {
+        for (Store store : stores) {
             register(store);
         }
     }
 
-    public void register(Store<?> store) {
+    public void register(Store store) {
         Objects.requireNonNull(store, "store");
         lock.lock();
         try {
@@ -56,10 +56,10 @@ public final class UnitOfWork {
         });
     }
 
-    public <R> R execute(Supplier<R> work) throws StorageException {
+    public Object execute(Supplier<Object> work) throws StorageException {
         Objects.requireNonNull(work, "work");
         List<Runnable> callbacks = List.of();
-        R result;
+        Object result;
         lock.lock();
         try {
             result = runLocked(work);
@@ -104,7 +104,7 @@ public final class UnitOfWork {
 
     // ---- internals (lock held) ----
 
-    private <R> R runLocked(Supplier<R> work) throws StorageException {
+    private Object runLocked(Supplier<Object> work) throws StorageException {
         boolean outermost = depth == 0;
         if (outermost) {
             snapshots = takeSnapshots();
@@ -112,7 +112,7 @@ public final class UnitOfWork {
             afterCommit.clear();
         }
         depth++;
-        R result;
+        Object result;
         try {
             result = work.get();
         } catch (RuntimeException | Error e) {
@@ -135,9 +135,9 @@ public final class UnitOfWork {
     }
 
     private void commit() throws StorageException {
-        List<Store<?>> written = new ArrayList<>();
+        List<Store> written = new ArrayList<>();
         try {
-            for (Store<?> store : stores) {
+            for (Store store : stores) {
                 if (store.isDirty()) {
                     store.persist();
                     written.add(store);
@@ -146,7 +146,7 @@ public final class UnitOfWork {
         } catch (StorageException failure) {
             LOG.log(Level.SEVERE, "Commit failed, rolling back: " + failure.getMessage(), failure);
             rollbackMemory();
-            for (Store<?> store : written) {
+            for (Store store : written) {
                 store.markDirty();
                 try {
                     store.persist();
@@ -171,16 +171,16 @@ public final class UnitOfWork {
         rollbackOnly = false;
     }
 
-    private Map<Store<?>, Store.Snapshot> takeSnapshots() {
-        Map<Store<?>, Store.Snapshot> taken = new LinkedHashMap<>();
-        for (Store<?> store : stores) {
+    private Map<Store, Store.Snapshot> takeSnapshots() {
+        Map<Store, Store.Snapshot> taken = new LinkedHashMap<>();
+        for (Store store : stores) {
             taken.put(store, store.snapshot());
         }
         return taken;
     }
 
     private void rollbackMemory() {
-        for (Map.Entry<Store<?>, Store.Snapshot> entry : snapshots.entrySet()) {
+        for (Map.Entry<Store, Store.Snapshot> entry : snapshots.entrySet()) {
             entry.getKey().restore(entry.getValue());
         }
         afterCommit.clear();

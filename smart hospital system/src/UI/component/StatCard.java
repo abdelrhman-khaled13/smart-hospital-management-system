@@ -98,7 +98,7 @@ public final class StatCard extends JPanel {
         super.paintComponent(g);
     }
 
-  
+    
     private static final class Marker extends JComponent {
         private final Color color;
 

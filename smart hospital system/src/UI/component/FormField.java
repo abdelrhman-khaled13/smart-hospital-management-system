@@ -78,7 +78,7 @@ public final class FormField extends JPanel {
         if (input instanceof JTextComponent text) {
             return text.getText().trim();
         }
-        if (input instanceof JComboBox<?> combo) {
+        if (input instanceof JComboBox combo) {
             Object selected = combo.getSelectedItem();
             return selected == null ? "" : selected.toString().trim();
         }
@@ -88,7 +88,7 @@ public final class FormField extends JPanel {
     public void setValue(String value) {
         if (input instanceof JTextComponent text) {
             text.setText(value == null ? "" : value);
-        } else if (input instanceof JComboBox<?> combo) {
+        } else if (input instanceof JComboBox combo) {
             combo.setSelectedItem(value);
         }
     }

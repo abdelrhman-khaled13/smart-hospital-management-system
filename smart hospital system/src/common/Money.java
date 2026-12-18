@@ -1,10 +1,20 @@
-package common;
+package com.careflow.common;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
 
-
+/**
+ * Immutable amount of Egyptian pounds, stored as a whole number of piasters
+ * (1 EGP = 100 piasters) so that invoice arithmetic never suffers from
+ * floating-point error.
+ *
+ * <p>Money is a value object: two instances with the same amount are equal.
+ * Parsing and arithmetic problems are programming/format errors and surface as
+ * {@link IllegalArgumentException} / {@link ArithmeticException}; user-facing
+ * validation (e.g. "payment must be positive") belongs to the services and is
+ * reported through ValidationResult, not exceptions.
+ */
 public final class Money implements Comparable<Money> {
 
     public static final String CURRENCY = "EGP";
@@ -28,13 +38,13 @@ public final class Money implements Comparable<Money> {
         return ofMinor(Math.multiplyExact(pounds, 100L));
     }
 
-    
+    /** Rounds to 2 decimals, half-up. */
     public static Money of(BigDecimal amount) {
         Objects.requireNonNull(amount, "amount");
         return ofMinor(amount.setScale(2, RoundingMode.HALF_UP).movePointRight(2).longValueExact());
     }
 
-    
+    /** Parses plain numbers such as "940", "940.5" or "940.50"; an optional "EGP" prefix is accepted. */
     public static Money parse(String text) {
         Objects.requireNonNull(text, "text");
         String t = text.trim();
@@ -66,6 +76,7 @@ public final class Money implements Comparable<Money> {
         return ofMinor(Math.multiplyExact(minor, quantity));
     }
 
+    /** {@code percent} is 0-100, e.g. 10 for a 10% discount. Rounded half-up to the piaster. */
     public Money percentOf(BigDecimal percent) {
         Objects.requireNonNull(percent, "percent");
         BigDecimal result = BigDecimal.valueOf(minor).multiply(percent).divide(HUNDRED, 0, RoundingMode.HALF_UP);
@@ -114,7 +125,7 @@ public final class Money implements Comparable<Money> {
         return compareTo(other) < 0;
     }
 
-
+    /** "940.00" - the form written into CSV files. */
     public String toPlainString() {
         return toBigDecimal().toPlainString();
     }
@@ -134,7 +145,7 @@ public final class Money implements Comparable<Money> {
         return Long.hashCode(minor);
     }
 
-    
+    /** "EGP 940.00" - the form shown in the GUI. */
     @Override
     public String toString() {
         return CURRENCY + " " + toPlainString();

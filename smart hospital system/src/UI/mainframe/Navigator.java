@@ -29,9 +29,9 @@ import java.util.function.Supplier;
 
 public final class Navigator {
 
-    
+    /** One entry of the menu and the screen behind it. */
     public record Destination(String id, String title, String subtitle, String icon,
-                              Supplier<? extends JComponent> factory, BooleanSupplier visible) {
+                              Supplier<JComponent> factory, BooleanSupplier visible) {
         public Destination {
             Objects.requireNonNull(id, "id");
             Objects.requireNonNull(title, "title");
@@ -41,15 +41,16 @@ public final class Navigator {
             visible = visible == null ? () -> true : visible;
         }
 
-        
+        /** Always-visible destination. */
         public Destination(String id, String title, String subtitle, String icon,
-                           Supplier<? extends JComponent> factory) {
+                           Supplier<JComponent> factory) {
             this(id, title, subtitle, icon, factory, () -> true);
         }
     }
 
     
     public interface ScreenLifecycle {
+        
         void onShow();
 
         default void onHide() {
@@ -99,7 +100,7 @@ public final class Navigator {
 
     // ---- navigation ----
 
-    
+   
     public boolean navigateTo(String id) {
         Destination destination = destinations.get(id);
         if (destination == null) {
@@ -165,6 +166,7 @@ public final class Navigator {
         menu.repaint();
     }
 
+    
     public void reset() {
         JComponent shown = currentId == null ? null : screens.get(currentId);
         if (shown instanceof ScreenLifecycle lifecycle) {

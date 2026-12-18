@@ -17,12 +17,12 @@ import java.util.function.Supplier;
 import java.util.logging.Logger;
 
 
-public final class Store<T extends Entity> {
+public final class Store {
 
     
     public enum LoadSource { PRIMARY, BACKUP, SEED, EMPTY }
 
-    
+   
     public static final class Snapshot {
         private final List<String[]> rows;
         private final boolean dirty;
@@ -38,20 +38,20 @@ public final class Store<T extends Entity> {
     private final String name;
     private final Path file;
     private final Path backup;
-    private final RowCodec<T> codec;
-    private final Map<String, T> items = new LinkedHashMap<>();
+    private final RowCodec codec;
+    private final Map<String, Entity> items = new LinkedHashMap<>();
 
     private boolean dirty;
     private boolean primaryTrusted;
     private LoadSource loadSource;
     private String loadWarning;
 
-    public Store(String name, Path file, Path backup, RowCodec<T> codec) {
+    public Store(String name, Path file, Path backup, RowCodec codec) {
         this(name, file, backup, codec, List::of);
     }
 
-   
-    public Store(String name, Path file, Path backup, RowCodec<T> codec, Supplier<List<T>> seed) {
+    
+    public Store(String name, Path file, Path backup, RowCodec codec, Supplier<List<Entity>> seed) {
         this.name = Objects.requireNonNull(name, "name");
         this.file = Objects.requireNonNull(file, "file");
         this.backup = Objects.requireNonNull(backup, "backup");
@@ -65,17 +65,18 @@ public final class Store<T extends Entity> {
         return name;
     }
 
-    public synchronized List<T> findAll() {
+    
+    public synchronized List<Entity> findAll() {
         return new ArrayList<>(items.values());
     }
 
-    public synchronized Optional<T> findById(String id) {
+    public synchronized Optional<Entity> findById(String id) {
         return Optional.ofNullable(items.get(id));
     }
 
-    public synchronized List<T> find(Predicate<? super T> filter) {
-        List<T> result = new ArrayList<>();
-        for (T item : items.values()) {
+    public synchronized List<Entity> find(Predicate<Entity> filter) {
+        List<Entity> result = new ArrayList<>();
+        for (Entity item : items.values()) {
             if (filter.test(item)) {
                 result.add(item);
             }
@@ -94,7 +95,7 @@ public final class Store<T extends Entity> {
     // ---- writes (memory only) ----
 
     
-    public synchronized T save(T entity) {
+    public synchronized Entity save(Entity entity) {
         Objects.requireNonNull(entity, "entity");
         String id = entity.getId();
         if (id == null || id.isBlank()) {
@@ -125,14 +126,14 @@ public final class Store<T extends Entity> {
         dirty = true;
     }
 
-    
+   
     public synchronized void persist() throws StorageException {
         if (!dirty) {
             return;
         }
         List<String[]> rows = new ArrayList<>(items.size() + 1);
         rows.add(codec.header().toArray(new String[0]));
-        for (T item : items.values()) {
+        for (Entity item : items.values()) {
             rows.add(codec.toRow(item));
         }
         SafeFileWriter.writeAtomically(file, backup, Csv.format(rows), primaryTrusted);
@@ -144,7 +145,7 @@ public final class Store<T extends Entity> {
 
     public synchronized Snapshot snapshot() {
         List<String[]> rows = new ArrayList<>(items.size());
-        for (T item : items.values()) {
+        for (Entity item : items.values()) {
             rows.add(codec.toRow(item));
         }
         return new Snapshot(rows, dirty);
@@ -154,7 +155,7 @@ public final class Store<T extends Entity> {
         Objects.requireNonNull(snapshot, "snapshot");
         items.clear();
         for (String[] row : snapshot.rows) {
-            T entity = codec.fromRow(row);
+            Entity entity = codec.fromRow(row);
             items.put(entity.getId(), entity);
         }
         dirty = snapshot.dirty;
@@ -175,17 +176,17 @@ public final class Store<T extends Entity> {
 
     private enum Status { MISSING, OK, UNREADABLE }
 
-    private record Attempt<E>(Status status, List<E> entities, String problem) {
+    private record Attempt(Status status, List<Entity> entities, String problem) {
     }
 
-    private void load(Supplier<List<T>> seed) {
-        Attempt<T> primary = tryRead(file);
+    private void load(Supplier<List<Entity>> seed) {
+        Attempt primary = tryRead(file);
         if (primary.status() == Status.OK) {
             adopt(primary.entities(), LoadSource.PRIMARY, false, true, null);
             return;
         }
 
-        Attempt<T> fallback = tryRead(backup);
+        Attempt fallback = tryRead(backup);
         boolean primaryBad = primary.status() == Status.UNREADABLE;
         if (primaryBad) {
             SafeFileWriter.quarantine(file);
@@ -206,7 +207,7 @@ public final class Store<T extends Entity> {
             warning = name + ": backup is damaged (" + fallback.problem() + "); starting fresh.";
         }
 
-        List<T> seeded = seed.get();
+        List<Entity> seeded = seed.get();
         if (seeded != null && !seeded.isEmpty()) {
             adopt(seeded, LoadSource.SEED, true, !primaryBad, warning);
         } else {
@@ -214,9 +215,9 @@ public final class Store<T extends Entity> {
         }
     }
 
-    private void adopt(List<T> entities, LoadSource source, boolean needsWrite, boolean trusted, String warning) {
+    private void adopt(List<Entity> entities, LoadSource source, boolean needsWrite, boolean trusted, String warning) {
         items.clear();
-        for (T entity : entities) {
+        for (Entity entity : entities) {
             items.put(entity.getId(), entity);
         }
         this.loadSource = source;
@@ -230,16 +231,16 @@ public final class Store<T extends Entity> {
         }
     }
 
-    private Attempt<T> tryRead(Path path) {
+    private Attempt tryRead(Path path) {
         String content;
         try {
             Optional<String> read = SafeFileWriter.read(path);
             if (read.isEmpty()) {
-                return new Attempt<>(Status.MISSING, List.of(), null);
+                return new Attempt(Status.MISSING, List.of(), null);
             }
             content = read.get();
         } catch (StorageException e) {
-            return new Attempt<>(Status.UNREADABLE, List.of(), e.getMessage());
+            return new Attempt(Status.UNREADABLE, List.of(), e.getMessage());
         }
 
         try {
@@ -250,20 +251,20 @@ public final class Store<T extends Entity> {
             if (!List.of(rows.get(0)).equals(codec.header())) {
                 throw new IllegalArgumentException("unexpected header " + List.of(rows.get(0)));
             }
-            Map<String, T> loaded = new LinkedHashMap<>();
+            Map<String, Entity> loaded = new LinkedHashMap<>();
             for (int i = 1; i < rows.size(); i++) {
                 String[] row = rows.get(i);
                 if (row.length == 1 && row[0].isEmpty()) {
                     continue; // blank line
                 }
-                T entity = codec.fromRow(row);
+                Entity entity = codec.fromRow(row);
                 if (loaded.put(entity.getId(), entity) != null) {
                     throw new IllegalArgumentException("duplicate id " + entity.getId());
                 }
             }
-            return new Attempt<>(Status.OK, new ArrayList<>(loaded.values()), null);
+            return new Attempt(Status.OK, new ArrayList<>(loaded.values()), null);
         } catch (RuntimeException e) {
-            return new Attempt<>(Status.UNREADABLE, List.of(), e.getMessage());
+            return new Attempt(Status.UNREADABLE, List.of(), e.getMessage());
         }
     }
 }

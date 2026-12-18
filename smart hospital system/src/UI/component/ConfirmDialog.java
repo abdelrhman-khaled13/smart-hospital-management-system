@@ -11,7 +11,7 @@ public final class ConfirmDialog {
     private ConfirmDialog() {
     }
 
-   
+    
     public static boolean confirm(Component parent, String title, String message) {
         return ask(parent, title, message, "Confirm", JOptionPane.QUESTION_MESSAGE, 0);
     }

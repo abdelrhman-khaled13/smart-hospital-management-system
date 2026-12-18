@@ -8,14 +8,16 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 
-public interface RowCodec<T extends Entity> {
+
+@SuppressWarnings("rawtypes") 
+public interface RowCodec {
 
     
     List<String> header();
 
-    String[] toRow(T entity);
+    String[] toRow(Entity entity);
 
-    T fromRow(String[] row);
+    Entity fromRow(String[] row);
 
     // ---- helpers shared by every codec ----
 
@@ -69,12 +71,17 @@ public interface RowCodec<T extends Entity> {
         return Money.parse(row[index]);
     }
 
-    static <E extends Enum<E>> E enumValue(Class<E> type, String[] row, int index) {
-        try {
-            return Enum.valueOf(type, row[index]);
-        } catch (RuntimeException e) {
-            throw new IllegalArgumentException("Bad " + type.getSimpleName() + " in column " + index + ": '" + row[index] + "'", e);
+    
+    static Object enumValue(Class type, String[] row, int index) {
+        Object[] constants = type.getEnumConstants();
+        if (constants != null) {
+            for (Object constant : constants) {
+                if (((Enum) constant).name().equals(row[index])) {
+                    return constant;
+                }
+            }
         }
+        throw new IllegalArgumentException("Bad " + type.getSimpleName() + " in column " + index + ": '" + row[index] + "'");
     }
 
     // ---- writing counterparts (null-safe) ----
@@ -95,7 +102,7 @@ public interface RowCodec<T extends Entity> {
         return value == null ? "" : value.toPlainString();
     }
 
-    static String write(Enum<?> value) {
+    static String writeEnum(Enum value) {
         return value == null ? "" : value.name();
     }
 }

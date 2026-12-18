@@ -1,11 +1,12 @@
 package data.codecs;
 
+import data.Entity;
 import domain.people.Patient;
 
 import java.util.List;
 
 
-public final class PatientCodec implements RowCodec<Patient> {
+public final class PatientCodec implements RowCodec {
 
     private static final List<String> HEADER = List.of(
             "id", "name", "phone", "address", "dateOfBirth", "emergencyContact", "active");
@@ -16,7 +17,8 @@ public final class PatientCodec implements RowCodec<Patient> {
     }
 
     @Override
-    public String[] toRow(Patient p) {
+    public String[] toRow(Entity entity) {
+        Patient p = (Patient) entity;
         return new String[] {
                 p.getId(),
                 p.getName(),
@@ -29,7 +31,7 @@ public final class PatientCodec implements RowCodec<Patient> {
     }
 
     @Override
-    public Patient fromRow(String[] row) {
+    public Entity fromRow(String[] row) {
         RowCodec.requireColumns(row, HEADER.size());
         return new Patient(
                 RowCodec.text(row, 0),

@@ -40,7 +40,7 @@ public final class Toast {
         show(anchor, message, StatusBadge.Kind.INFO);
     }
 
-  
+    
     public static void show(Component anchor, String message, StatusBadge.Kind kind) {
         if (!SwingUtilities.isEventDispatchThread()) {
             SwingUtilities.invokeLater(() -> show(anchor, message, kind));

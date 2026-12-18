@@ -138,7 +138,7 @@ public final class Theme {
         return styledButton(text, RED, Color.WHITE);
     }
 
-    
+   
     public static JButton secondaryButton(String text) {
         JButton button = styledButton(text, SURFACE, TEXT);
         button.setBorder(BorderFactory.createCompoundBorder(

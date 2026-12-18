@@ -40,7 +40,7 @@ public final class BarChartPanel extends JPanel {
         getAccessibleContext().setAccessibleName("Bar chart");
     }
 
-   
+    
     public void setData(List<String> categories, List<Series> newSeries) {
         for (Series s : newSeries) {
             if (s.values().length != categories.size()) {

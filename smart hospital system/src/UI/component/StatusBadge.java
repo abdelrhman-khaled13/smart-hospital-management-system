@@ -73,7 +73,7 @@ public final class StatusBadge extends JLabel {
         return kind;
     }
 
- 
+    
     public static Kind kindFor(String status) {
         if (status == null) {
             return Kind.NEUTRAL;

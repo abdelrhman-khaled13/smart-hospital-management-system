@@ -9,7 +9,7 @@ public final class Csv {
     private Csv() {
     }
 
-    
+
     public static String formatRow(String... fields) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < fields.length; i++) {
@@ -30,7 +30,7 @@ public final class Csv {
         return sb.toString();
     }
 
-    
+  
     public static List<String[]> parse(String content) {
         List<String[]> rows = new ArrayList<>();
         List<String> row = new ArrayList<>();

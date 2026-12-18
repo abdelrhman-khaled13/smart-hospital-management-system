@@ -19,7 +19,7 @@ public final class SafeFileWriter {
     private SafeFileWriter() {
     }
 
-  
+    
     public static void writeAtomically(Path target, Path backup, String content, boolean backupExisting)
             throws StorageException {
         Path temp = target.resolveSibling(target.getFileName() + ".tmp");
@@ -53,7 +53,7 @@ public final class SafeFileWriter {
         }
     }
 
-    
+   
     public static Optional<String> read(Path file) throws StorageException {
         if (!Files.exists(file)) {
             return Optional.empty();

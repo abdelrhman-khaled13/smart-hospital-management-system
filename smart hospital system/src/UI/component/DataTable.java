@@ -25,43 +25,50 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
 
 
-public class DataTable<T> extends JPanel {
+public class DataTable extends JPanel {
 
     
-    public static final class Column<T> {
+    public interface ValueGetter {
+        Object get(Object row);
+    }
+
+    
+    public interface RowListener {
+        void rowSelected(Object row);
+    }
+
+    
+    public static final class Column {
         private final String name;
-        private final Function<? super T, ?> getter;
+        private final ValueGetter getter;
         private int width = 120;
         private boolean badge;
         private TableCellRenderer renderer;
 
-        private Column(String name, Function<? super T, ?> getter) {
+        private Column(String name, ValueGetter getter) {
             this.name = Objects.requireNonNull(name, "name");
             this.getter = Objects.requireNonNull(getter, "getter");
         }
 
-        public static <T> Column<T> of(String name, Function<? super T, ?> getter) {
-            return new Column<>(name, getter);
+        public static Column of(String name, ValueGetter getter) {
+            return new Column(name, getter);
         }
 
-        public Column<T> width(int preferredWidth) {
+        public Column width(int preferredWidth) {
             this.width = preferredWidth;
             return this;
         }
 
         
-        public Column<T> badge() {
+        public Column badge() {
             this.badge = true;
             return this;
         }
 
-        public Column<T> renderer(TableCellRenderer cellRenderer) {
+        public Column renderer(TableCellRenderer cellRenderer) {
             this.renderer = cellRenderer;
             return this;
         }
@@ -70,8 +77,8 @@ public class DataTable<T> extends JPanel {
     private static final String CARD_TABLE = "table";
     private static final String CARD_EMPTY = "empty";
 
-    private final List<Column<T>> columns;
-    private final List<T> rows = new ArrayList<>();
+    private final List<Column> columns;
+    private final List<Object> rows = new ArrayList<>();
     private final RowModel model = new RowModel();
     
     private final JTable table;
@@ -82,9 +89,9 @@ public class DataTable<T> extends JPanel {
 
     private String emptyMessage = "Nothing to show yet.";
     private String filterText = "";
-    private Predicate<? super T> rowPredicate = row -> true;
+    private Predicate<Object> rowPredicate = row -> true;
 
-    public DataTable(List<Column<T>> columns) {
+    public DataTable(List<Column> columns) {
         this.columns = List.copyOf(columns);
         this.table = new JTable(model);
         this.sorter = new TableRowSorter<>(model);
@@ -111,7 +118,7 @@ public class DataTable<T> extends JPanel {
         header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
 
         for (int i = 0; i < this.columns.size(); i++) {
-            Column<T> column = this.columns.get(i);
+            Column column = this.columns.get(i);
             var tableColumn = table.getColumnModel().getColumn(i);
             tableColumn.setPreferredWidth(column.width);
             if (column.badge) {
@@ -144,8 +151,9 @@ public class DataTable<T> extends JPanel {
 
     // ---- data ----
 
-    public void setRows(List<? extends T> newRows) {
-        T previous = getSelectedRow().orElse(null);
+    @SuppressWarnings("rawtypes") 
+    public void setRows(List newRows) {
+        Object previous = getSelectedRow();
         rows.clear();
         rows.addAll(newRows);
         model.fireTableDataChanged();
@@ -155,7 +163,7 @@ public class DataTable<T> extends JPanel {
         }
     }
 
-    public List<T> getRows() {
+    public List<Object> getRows() {
         return List.copyOf(rows);
     }
 
@@ -163,7 +171,7 @@ public class DataTable<T> extends JPanel {
         return rows.size();
     }
 
-    
+   
     public int getVisibleRowCount() {
         return table.getRowCount();
     }
@@ -177,7 +185,7 @@ public class DataTable<T> extends JPanel {
     }
 
     
-    public void setRowPredicate(Predicate<? super T> predicate) {
+    public void setRowPredicate(Predicate<Object> predicate) {
         this.rowPredicate = predicate == null ? row -> true : predicate;
         applyFilter();
     }
@@ -189,32 +197,36 @@ public class DataTable<T> extends JPanel {
 
     // ---- selection ----
 
-    public Optional<T> getSelectedRow() {
+    
+    public Object getSelectedRow() {
         int viewRow = table.getSelectedRow();
         if (viewRow < 0) {
-            return Optional.empty();
+            return null;
         }
-        return Optional.of(rows.get(table.convertRowIndexToModel(viewRow)));
+        return rows.get(table.convertRowIndexToModel(viewRow));
     }
 
     public void clearSelection() {
         table.clearSelection();
     }
 
-    public void addSelectionListener(Consumer<Optional<T>> listener) {
+    public void addSelectionListener(RowListener listener) {
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
-                listener.accept(getSelectedRow());
+                listener.rowSelected(getSelectedRow());
             }
         });
     }
 
-    public void addDoubleClickListener(Consumer<T> listener) {
+    public void addDoubleClickListener(RowListener listener) {
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
-                    getSelectedRow().ifPresent(listener);
+                    Object row = getSelectedRow();
+                    if (row != null) {
+                        listener.rowSelected(row);
+                    }
                 }
             }
         });
@@ -227,7 +239,7 @@ public class DataTable<T> extends JPanel {
 
     // ---- internals ----
 
-    private void select(T row) {
+    private void select(Object row) {
         int modelIndex = rows.indexOf(row);
         if (modelIndex < 0) {
             return;
@@ -242,7 +254,7 @@ public class DataTable<T> extends JPanel {
         sorter.setRowFilter(new RowFilter<RowModel, Integer>() {
             @Override
             public boolean include(Entry<? extends RowModel, ? extends Integer> entry) {
-                T row = rows.get(entry.getIdentifier());
+                Object row = rows.get(entry.getIdentifier());
                 if (!rowPredicate.test(row)) {
                     return false;
                 }
@@ -270,6 +282,7 @@ public class DataTable<T> extends JPanel {
         cards.show(body, CARD_EMPTY);
     }
 
+    //@SuppressWarnings("rawtypes")
     private final class RowModel extends AbstractTableModel {
         @Override
         public int getRowCount() {
@@ -288,7 +301,7 @@ public class DataTable<T> extends JPanel {
 
         @Override
         public Object getValueAt(int rowIndex, int columnIndex) {
-            Object value = columns.get(columnIndex).getter.apply(rows.get(rowIndex));
+            Object value = columns.get(columnIndex).getter.get(rows.get(rowIndex));
             return value == null ? "" : value;
         }
 
