@@ -1,6 +1,6 @@
-package com.careflow.ui.screen.users;
+package UI.screen.users;
 
-import com.careflow.domain.people.UserAccount;
+import domain.people.UserAccount;
 import java.util.List;
 
 public interface UsersView {

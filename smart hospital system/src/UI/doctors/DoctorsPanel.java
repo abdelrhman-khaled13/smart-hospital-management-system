@@ -1,7 +1,7 @@
-package com.careflow.ui.screen.doctors;
+package UI.screen.doctors;
 
-import com.careflow.domain.people.Doctor;
-import com.careflow.domain.scheduling.Department;
+import domain.people.Doctor;
+import domain.scheduling.Department;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;

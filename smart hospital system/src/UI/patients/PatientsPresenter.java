@@ -1,10 +1,10 @@
-﻿package com.careflow.ui.screen.patients;
+﻿package UI.screen.patients;
 
-import com.careflow.common.Result;
-import com.careflow.common.ValidationResult;
-import com.careflow.domain.people.Patient;
-import com.careflow.domain.people.PatientValidator;
-import com.careflow.service.PatientService;
+import common.Result;
+import common.ValidationResult;
+import domain.people.Patient;
+import domain.people.PatientValidator;
+import service.PatientService;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

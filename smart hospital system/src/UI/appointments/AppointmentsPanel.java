@@ -1,6 +1,6 @@
-package com.careflow.ui.screen.appointments;
+package UI.screen.appointments;
 
-import com.careflow.domain.scheduling.Appointment;
+import domain.scheduling.Appointment;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;

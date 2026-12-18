@@ -1,8 +1,8 @@
-package com.careflow.ui.screen.login;
+package UI.screen.login;
 
-import com.careflow.common.Result;
-import com.careflow.domain.people.UserAccount;
-import com.careflow.security.AuthService;
+import common.Result;
+import domain.people.UserAccount;
+import security.AuthService;
 
 /**
  */

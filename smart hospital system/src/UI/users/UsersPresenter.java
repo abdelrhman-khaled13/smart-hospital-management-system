@@ -1,10 +1,10 @@
-﻿package com.careflow.ui.screen.users;
+﻿package UI.screen.users;
 
-import com.careflow.common.Result;
-import com.careflow.domain.people.AccountFactory;
-import com.careflow.domain.people.UserAccount;
-import com.careflow.security.AuthService;
-import com.careflow.security.Role;
+import common.Result;
+import domain.people.AccountFactory;
+import domain.people.UserAccount;
+import security.AuthService;
+import security.Role;
 import java.util.ArrayList;
 import java.util.List;
 

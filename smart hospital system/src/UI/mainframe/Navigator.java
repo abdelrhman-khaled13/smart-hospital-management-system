@@ -1,0 +1,246 @@
+package UI.mainframe;
+
+import UI.theme.Theme;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+import javax.swing.JToggleButton;
+import javax.swing.SwingConstants;
+import javax.swing.plaf.basic.BasicToggleButtonUI;
+import java.awt.CardLayout;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+
+public final class Navigator {
+
+    
+    public record Destination(String id, String title, String subtitle, String icon,
+                              Supplier<? extends JComponent> factory, BooleanSupplier visible) {
+        public Destination {
+            Objects.requireNonNull(id, "id");
+            Objects.requireNonNull(title, "title");
+            Objects.requireNonNull(factory, "factory");
+            subtitle = subtitle == null ? "" : subtitle;
+            icon = icon == null ? "" : icon;
+            visible = visible == null ? () -> true : visible;
+        }
+
+        
+        public Destination(String id, String title, String subtitle, String icon,
+                           Supplier<? extends JComponent> factory) {
+            this(id, title, subtitle, icon, factory, () -> true);
+        }
+    }
+
+    
+    public interface ScreenLifecycle {
+        void onShow();
+
+        default void onHide() {
+        }
+    }
+
+    private final Map<String, Destination> destinations = new LinkedHashMap<>();
+    private final Map<String, JComponent> screens = new LinkedHashMap<>();
+    private final Map<String, JToggleButton> buttons = new LinkedHashMap<>();
+    private final List<Consumer<Destination>> listeners = new ArrayList<>();
+
+    private final CardLayout cards = new CardLayout();
+    private final JPanel content = new JPanel(cards);
+    private final JPanel menu = new JPanel();
+    private final ButtonGroup group = new ButtonGroup();
+
+    private String currentId;
+
+    public Navigator() {
+        content.setOpaque(false);
+        menu.setOpaque(false);
+        menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
+        menu.getAccessibleContext().setAccessibleName("Main navigation");
+    }
+
+    // ---- registration ----
+
+    
+    public void register(Destination destination) {
+        if (destinations.containsKey(destination.id())) {
+            throw new IllegalArgumentException("Screen already registered: " + destination.id());
+        }
+        destinations.put(destination.id(), destination);
+
+        JToggleButton button = new MenuButton(destination);
+        button.addActionListener(e -> navigateTo(destination.id()));
+        group.add(button);
+        buttons.put(destination.id(), button);
+        menu.add(button);
+        menu.add(Box.createVerticalStrut(2));
+        refreshMenu();
+    }
+
+    public void addListener(Consumer<Destination> listener) {
+        listeners.add(listener);
+    }
+
+    // ---- navigation ----
+
+    
+    public boolean navigateTo(String id) {
+        Destination destination = destinations.get(id);
+        if (destination == null) {
+            throw new IllegalArgumentException("Unknown screen: " + id);
+        }
+        if (!destination.visible().getAsBoolean()) {
+            return false;
+        }
+        if (id.equals(currentId)) {
+            notifyShown(id);
+            return true;
+        }
+        JComponent previous = currentId == null ? null : screens.get(currentId);
+        if (previous instanceof ScreenLifecycle lifecycle) {
+            lifecycle.onHide();
+        }
+
+        JComponent screen = screens.get(id);
+        if (screen == null) {
+            screen = destination.factory().get();
+            screens.put(id, screen);
+            content.add(screen, id);
+        }
+        currentId = id;
+        cards.show(content, id);
+        buttons.get(id).setSelected(true);
+        notifyShown(id);
+        for (Consumer<Destination> listener : listeners) {
+            listener.accept(destination);
+        }
+        return true;
+    }
+
+    
+    public boolean navigateToFirstVisible() {
+        for (Destination destination : destinations.values()) {
+            if (destination.visible().getAsBoolean()) {
+                return navigateTo(destination.id());
+            }
+        }
+        return false;
+    }
+
+    public String currentId() {
+        return currentId;
+    }
+
+    public Destination current() {
+        return currentId == null ? null : destinations.get(currentId);
+    }
+
+    
+    public void refreshMenu() {
+        for (Map.Entry<String, Destination> entry : destinations.entrySet()) {
+            boolean visible = entry.getValue().visible().getAsBoolean();
+            JToggleButton button = buttons.get(entry.getKey());
+            button.setVisible(visible);
+        }
+        if (currentId != null && !destinations.get(currentId).visible().getAsBoolean()) {
+            currentId = null;
+        }
+        menu.revalidate();
+        menu.repaint();
+    }
+
+    public void reset() {
+        JComponent shown = currentId == null ? null : screens.get(currentId);
+        if (shown instanceof ScreenLifecycle lifecycle) {
+            lifecycle.onHide();
+        }
+        screens.clear();
+        content.removeAll();
+        currentId = null;
+        group.clearSelection();
+        content.revalidate();
+        content.repaint();
+    }
+
+    // ---- components for MainFrame ----
+
+    JComponent menuComponent() {
+        return menu;
+    }
+
+    JComponent contentComponent() {
+        return content;
+    }
+
+    private void notifyShown(String id) {
+        if (screens.get(id) instanceof ScreenLifecycle lifecycle) {
+            lifecycle.onShow();
+        }
+    }
+
+    
+    private static final class MenuButton extends JToggleButton {
+        private boolean hover;
+
+        MenuButton(Destination destination) {
+            super(destination.icon().isEmpty() ? destination.title() : destination.icon() + "   " + destination.title());
+            setUI(new BasicToggleButtonUI());
+            setFont(Theme.FONT_BOLD);
+            setForeground(Theme.TEXT_ON_DARK);
+            setBackground(Theme.NAVY);
+            setOpaque(false);
+            setHorizontalAlignment(SwingConstants.LEFT);
+            setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
+            setFocusPainted(false);
+            setContentAreaFilled(false);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setAlignmentX(LEFT_ALIGNMENT);
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+            setToolTipText(destination.subtitle().isEmpty() ? destination.title() : destination.subtitle());
+            getAccessibleContext().setAccessibleName(destination.title());
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    hover = true;
+                    repaint();
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hover = false;
+                    repaint();
+                }
+            });
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            if (isSelected()) {
+                g.setColor(Theme.NAVY_SELECTED);
+                g.fillRect(0, 0, getWidth(), getHeight());
+                g.setColor(Theme.TEAL);
+                g.fillRect(0, 0, 4, getHeight());
+            } else if (hover) {
+                g.setColor(Theme.NAVY_HOVER);
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+            super.paintComponent(g);
+        }
+    }
+}

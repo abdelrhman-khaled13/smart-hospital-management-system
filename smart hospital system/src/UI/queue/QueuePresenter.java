@@ -1,8 +1,8 @@
-package com.careflow.ui.screen.queue;
+package UI.screen.queue;
 
-import com.careflow.common.Result;
-import com.careflow.domain.scheduling.QueueEntry;
-import com.careflow.service.QueueService;
+import common.Result;
+import domain.scheduling.QueueEntry;
+import service.QueueService;
 import java.util.List;
 
 public class QueuePresenter {

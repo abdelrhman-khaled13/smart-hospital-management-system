@@ -1,10 +1,10 @@
-﻿package com.careflow.ui.screen.doctors;
+﻿package UI.screen.doctors;
 
-import com.careflow.common.Money;
-import com.careflow.common.Result;
-import com.careflow.domain.people.Doctor;
-import com.careflow.domain.scheduling.Department;
-import com.careflow.service.DoctorService;
+import common.Money;
+import common.Result;
+import domain.people.Doctor;
+import domain.scheduling.Department;
+import service.DoctorService;
 import java.util.List;
 
 public class DoctorsPresenter {

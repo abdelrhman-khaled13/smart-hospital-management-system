@@ -1,7 +1,7 @@
-package com.careflow.ui.screen.doctors;
+package UI.screen.doctors;
 
-import com.careflow.domain.people.Doctor;
-import com.careflow.domain.scheduling.Department;
+import domain.people.Doctor;
+import domain.scheduling.Department;
 import java.util.List;
 
 public interface DoctorsView {

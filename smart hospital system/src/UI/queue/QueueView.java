@@ -1,6 +1,6 @@
-package com.careflow.ui.screen.queue;
+package UI.screen.queue;
 
-import com.careflow.domain.scheduling.QueueEntry;
+import domain.scheduling.QueueEntry;
 import java.util.List;
 public interface QueueView {
     String getAppointmentId();

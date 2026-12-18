@@ -1,4 +1,4 @@
-package com.careflow.ui.screen.login;
+package UI.screen.login;
 
 import javax.swing.*;
 import java.awt.*;

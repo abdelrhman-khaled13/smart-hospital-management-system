@@ -1,6 +1,6 @@
-package com.careflow.ui.screen.patients;
+package UI.screen.patients;
 
-import com.careflow.domain.people.Patient;
+import domain.people.Patient;
 import java.util.List;
 
 public interface PatientsView {

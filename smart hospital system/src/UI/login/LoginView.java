@@ -1,4 +1,4 @@
-package com.careflow.ui.screen.login;
+package UI.screen.login;
 
 public interface LoginView {
     String getUsername();

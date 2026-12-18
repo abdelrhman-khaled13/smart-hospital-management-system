@@ -1,4 +1,4 @@
-package com.careflow.ui.screen.dashboard;
+package UI.screen.dashboard;
 
 import java.util.Map;
 

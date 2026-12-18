@@ -1,4 +1,7 @@
 package data;
 
-public class Entity {
+
+public interface Entity {
+
+    String getId();
 }

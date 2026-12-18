@@ -1,9 +1,9 @@
-﻿package com.careflow.ui.screen.appointments;
+﻿package UI.screen.appointments;
 
-import com.careflow.common.Result;
-import com.careflow.domain.scheduling.Appointment;
-import com.careflow.domain.value.TimeSlot;
-import com.careflow.service.AppointmentService;
+import common.Result;
+import domain.scheduling.Appointment;
+import domain.value.TimeSlot;
+import service.AppointmentService;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;

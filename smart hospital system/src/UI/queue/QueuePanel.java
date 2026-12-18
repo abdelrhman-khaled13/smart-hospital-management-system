@@ -1,6 +1,6 @@
-package com.careflow.ui.screen.queue;
+package UI.screen.queue;
 
-import com.careflow.domain.scheduling.QueueEntry;
+import domain.scheduling.QueueEntry;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
