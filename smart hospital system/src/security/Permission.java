@@ -1,0 +1,9 @@
+package security;
+
+public enum Permission {
+    COMPLETE_CONSULTATION,
+    CREATE_PRESCRIPTION,
+    DISPENSE_MEDICATION,
+    RECORD_PAYMENT,
+    VIEW_REPORTS
+}
