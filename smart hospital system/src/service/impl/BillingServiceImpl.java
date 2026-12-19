@@ -41,14 +41,20 @@ public final class BillingServiceImpl implements BillingService {
     private final UnitOfWork unitOfWork;
     private final EventBus events;
     private final IdGenerator ids;
+    private final MedicationChargeLedger charges;
 
     public BillingServiceImpl(Store invoices, Store items, Store payments, Store appointments, Store doctors,
                               UnitOfWork unitOfWork, EventBus events, IdGenerator ids) {
+        this(invoices, items, payments, appointments, doctors, null, unitOfWork, events, ids);
+    }
+
+    public BillingServiceImpl(Store invoices, Store items, Store payments, Store appointments, Store doctors,
+                              MedicationChargeLedger charges, UnitOfWork unitOfWork, EventBus events, IdGenerator ids) {
         if (invoices == null || items == null || payments == null || appointments == null || doctors == null
                 || unitOfWork == null || events == null || ids == null)
             throw new IllegalArgumentException("Billing service dependencies are required.");
         this.invoices = invoices; this.items = items; this.payments = payments; this.appointments = appointments;
-        this.doctors = doctors; this.unitOfWork = unitOfWork; this.events = events; this.ids = ids;
+        this.doctors = doctors; this.unitOfWork = unitOfWork; this.events = events; this.ids = ids; this.charges = charges;
     }
 
     @Override public Result createInvoice(InvoiceRequest request) throws StorageException {
@@ -58,10 +64,15 @@ public final class BillingServiceImpl implements BillingService {
         if (appointment == null) return Result.fail(ErrorCode.NOT_FOUND, "Appointment was not found.");
         if (appointment.getStatus() != AppointmentStatus.COMPLETED)
             return Result.fail(ErrorCode.INVALID_STATE_TRANSITION, "An invoice can be created only after the visit is completed.");
-        for (Object value : invoices.findAll()) {
-            if (request.appointmentId().equals(((StoredRow) value).get(1)))
-                return Result.fail(ErrorCode.DUPLICATE_ENTRY, "This appointment already has an invoice.");
+        StoredRow existing = invoiceForAppointment(appointment.getId());
+        if (existing != null) {
+            if (request.syncExisting()) return syncMedicines(existing);
+            return Result.fail(ErrorCode.DUPLICATE_ENTRY, "This appointment already has an invoice.");
         }
+        if (request.syncExisting()) return Result.fail(ErrorCode.NOT_FOUND, "Create an invoice for this visit first.");
+        List<StoredRow> medicineCharges;
+        try { medicineCharges = charges == null ? List.of() : charges.unbilled(appointment.getId()); }
+        catch (IllegalArgumentException | ArithmeticException ex) { return Result.fail(ErrorCode.VALIDATION_FAILED, ex.getMessage()); }
 
         List<StoredRow> newItems = new ArrayList<>();
         Doctor doctor = findDoctor(appointment.getDoctorId());
@@ -72,6 +83,8 @@ public final class BillingServiceImpl implements BillingService {
             if (invalid != null) return Result.fail(ErrorCode.VALIDATION_FAILED, invalid);
             newItems.add(newItem(draft.description().trim(), draft.quantity(), draft.unitPrice()));
         }
+        for (StoredRow charge : medicineCharges)
+            newItems.add(newItem(MedicationChargeLedger.description(charge), Integer.parseInt(charge.get(6)), Money.parse(charge.get(7))));
         Money subtotal = sumItems(newItems);
         Money discount = request.discount() == null ? Money.ZERO : request.discount();
         if (discount.isNegative() || discount.isGreaterThan(subtotal))
@@ -91,8 +104,55 @@ public final class BillingServiceImpl implements BillingService {
         unitOfWork.execute(() -> {
             invoices.save(invoice);
             for (Object item : newItems) items.save((StoredRow) item);
+            for (StoredRow charge : medicineCharges) charges.markBilled(charge, invoiceId);
         });
         return Result.ok(snapshot(invoice));
+    }
+
+    private StoredRow invoiceForAppointment(String appointmentId) {
+        for (Entity value : invoices.findAll()) {
+            StoredRow row = (StoredRow) value;
+            if (appointmentId.equals(row.get(1))) return row;
+        }
+        return null;
+    }
+
+    private Result syncMedicines(StoredRow invoice) throws StorageException {
+        if (charges == null) return Result.fail(ErrorCode.VALIDATION_FAILED, "Medicine charges are unavailable.");
+        List<StoredRow> unbilled;
+        try { unbilled = charges.unbilled(invoice.get(1)); }
+        catch (IllegalArgumentException | ArithmeticException ex) { return Result.fail(ErrorCode.VALIDATION_FAILED, ex.getMessage()); }
+        if (unbilled.isEmpty()) return Result.ok(snapshot(invoice));
+        StoredRow[] updated = {invoice};
+        unitOfWork.execute(() -> {
+            for (StoredRow charge : unbilled) updated[0] = attachCharge(updated[0], charge);
+        });
+        return Result.ok(snapshot(updated[0]));
+    }
+
+    // Called inside the dispensing transaction so stock, charges and invoice stay together.
+    void recordDispense(String appointmentId, String prescriptionId, String itemId, String medicationId,
+                        String name, int quantity, Money price) {
+        if (charges == null) return;
+        StoredRow charge = charges.record(appointmentId, prescriptionId, itemId, medicationId, name, quantity, price, "DISPENSE_PRICE");
+        StoredRow invoice = invoiceForAppointment(appointmentId);
+        if (invoice != null) attachCharge(invoice, charge);
+    }
+
+    private StoredRow attachCharge(StoredRow invoice, StoredRow charge) {
+        int quantity = Integer.parseInt(charge.get(6));
+        Money price = money(charge.get(7));
+        Money amount = MedicationChargeLedger.amount(charge);
+        StoredRow item = new StoredRow(ids.next("ITM"), invoice.getId(), MedicationChargeLedger.description(charge),
+                String.valueOf(quantity), price.toPlainString(), amount.toPlainString());
+        Money subtotal = money(invoice.get(3)).add(amount);
+        Money total = subtotal.subtract(money(invoice.get(4)));
+        StoredRow updated = invoice.with(3, subtotal.toPlainString()).with(5, total.toPlainString())
+                .with(7, status(total, money(invoice.get(6))).name());
+        items.save(item);
+        invoices.save(updated);
+        charges.markBilled(charge, invoice.getId());
+        return updated;
     }
 
     @Override public Result addItem(String invoiceId, InvoiceItemDraft draft) throws StorageException {

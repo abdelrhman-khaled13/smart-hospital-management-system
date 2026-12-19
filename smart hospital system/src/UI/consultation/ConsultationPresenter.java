@@ -2,18 +2,49 @@ package UI.consultation;
 
 import domain.clinical.Consultation;
 import domain.pharmacy.Prescription;
+import UI.component.MedicationOption;
+import common.Result;
+import common.TypedLists;
+import service.dto.ConsultationRecord;
+import service.dto.VisitSummary;
+import java.util.List;
+import java.util.function.Supplier;
 import security.SecuredConsultationService;
 
 public class ConsultationPresenter {
     private final ConsultationView view;
     private final SecuredConsultationService consultationService;
     private String currentAppointmentId;
+    private final Supplier<Result> medicationCatalog;
 
     public ConsultationPresenter(
             ConsultationView view,
             SecuredConsultationService consultationService) {
+        this(view, consultationService, null);
+    }
+
+    public ConsultationPresenter(ConsultationView view, SecuredConsultationService consultationService,
+                                 Supplier<Result> medicationCatalog) {
         this.view = view;
         this.consultationService = consultationService;
+        this.medicationCatalog = medicationCatalog;
+    }
+
+    public void loadPatientVisit(String appointmentId, String patientId, String patientName,
+                                 String details, String allergies) {
+        String history = "Patient history unavailable.";
+        if (patientId != null && !patientId.isBlank()) {
+            try {
+                Result result = consultationService.historyFor(patientId);
+                if (result.isSuccess()) {
+                    List<ConsultationRecord> records = TypedLists.copyOf(result.getData(), ConsultationRecord.class);
+                    history = PatientHistoryFormatter.format(records, appointmentId);
+                }
+            } catch (RuntimeException unavailable) {
+                // Keep the unavailable message visible if history cannot be loaded.
+            }
+        }
+        loadVisit(appointmentId, patientName, details, allergies, history);
     }
 
     public void loadVisit(
@@ -22,9 +53,20 @@ public class ConsultationPresenter {
             String details,
             String allergies,
             String history) {
+        if (!java.util.Objects.equals(currentAppointmentId, appointmentId)) view.clearForm();
         this.currentAppointmentId = appointmentId;
         view.setPatientSummary(patientName, details, allergies, history);
         view.setCompleteEnabled(appointmentId != null && !appointmentId.isBlank());
+    }
+
+    public List<MedicationOption> medications() {
+        if (medicationCatalog == null) return List.of();
+        try {
+            Result result = medicationCatalog.get();
+            if (result.isSuccess()) return MedicationOption.fromResult(result.getData());
+        } catch (RuntimeException ignored) { }
+        view.setStatusMessage("Catalog unavailable. Enter the exact medication name or ID.", true);
+        return List.of();
     }
 
     public void onCompleteVisit(
@@ -34,7 +76,7 @@ public class ConsultationPresenter {
             String oxygen,
             String diagnosis,
             String notes,
-            String prescriptionText) {
+            Prescription.Item[] prescriptionItems) {
         if (currentAppointmentId == null || currentAppointmentId.isBlank()) {
             view.setStatusMessage("No active appointment selected.", true);
             return;
@@ -53,18 +95,22 @@ public class ConsultationPresenter {
                 oxygen,
                 diagnosis,
                 notes);
-        Prescription prescription = (prescriptionText == null || prescriptionText.isBlank())
-                ? null
-                : new Prescription(appointmentId, prescriptionText);
+        Prescription prescription = prescriptionItems == null || prescriptionItems.length == 0
+                ? null : new Prescription(appointmentId, prescriptionItems);
 
         try {
             common.Result result = consultationService.completeVisit(
                     appointmentId, consultation, prescription);
             if (result.isSuccess()) {
-                view.setStatusMessage("Visit completed successfully.", false);
+                String message = "Visit completed successfully.";
+                if (result.getData() instanceof VisitSummary visit && visit.prescriptionId() != null)
+                    message += " Prescription ID: " + visit.prescriptionId();
+                view.setStatusMessage(message, false);
                 view.clearForm();
                 view.setCompleteEnabled(false);
                 currentAppointmentId = null;
+                if (result.getData() instanceof VisitSummary visit && visit.prescriptionId() != null)
+                    view.showPrescriptionReceipt(visit.prescriptionId(), visit.consultationId(), prescriptionItems);
             } else {
                 view.setStatusMessage(result.getMessage(), true);
             }

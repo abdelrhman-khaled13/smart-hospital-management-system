@@ -5,6 +5,10 @@ import common.StorageException;
 import common.TypedLists;
 import domain.scheduling.QueueEntry;
 import service.QueueService;
+import events.EventBus;
+import events.Subscription;
+import events.types.QueueChanged;
+import javax.swing.SwingUtilities;
 
 public class QueuePresenter {
     public interface ConsultationNavigator {
@@ -14,8 +18,16 @@ public class QueuePresenter {
     private final QueueView view;
     private final QueueService service;
     private ConsultationNavigator onConsultationRequested;
+    private final EventBus events;
+    private Subscription subscription;
+    private java.util.List<QueueEntry> entries = java.util.List.of();
 
     public QueuePresenter(QueueView view, QueueService service) {
+        this(view, service, null);
+    }
+
+    public QueuePresenter(QueueView view, QueueService service, EventBus events) {
+        this.events = events;
         this.view = view;
         this.service = service;
     }
@@ -42,8 +54,9 @@ public class QueuePresenter {
             Result result = service.callNext(view.getDoctorId());
             if (result.isSuccess()) {
                 QueueEntry entry = (QueueEntry) result.getData();
-                view.showMessage("Calling token: " + entry.getTokenNumber());
                 load();
+                view.selectAppointment(entry.getAppointmentId());
+                view.showMessage("Calling token: " + entry.getTokenNumber());
             } else {
                 view.showError(result.getMessage());
             }
@@ -52,6 +65,13 @@ public class QueuePresenter {
         } catch (RuntimeException exception) {
             view.showError(message(exception, "Could not call the next patient."));
         }
+    }
+
+    public String patientIdForAppointment(String appointmentId) {
+        for (QueueEntry entry : entries) {
+            if (java.util.Objects.equals(appointmentId, entry.getAppointmentId())) return entry.getPatientId();
+        }
+        return null;
     }
 
     public void setOnConsultationRequested(ConsultationNavigator callback) {
@@ -66,6 +86,12 @@ public class QueuePresenter {
         }
         String id = appointmentId.trim();
         try {
+            for (QueueEntry entry : entries) {
+                if (id.equals(entry.getAppointmentId()) && "IN_CONSULTATION".equals(entry.getStatus())) {
+                    if (onConsultationRequested != null) onConsultationRequested.open(id);
+                    return;
+                }
+            }
             Result result = service.startConsultationForAppointment(id);
             if (!result.isSuccess()) {
                 view.showError(result.getMessage());
@@ -81,12 +107,30 @@ public class QueuePresenter {
         }
     }
 
+    public void activate() {
+        if (events != null && subscription == null) {
+            subscription = events.subscribe(QueueChanged.class, event -> {
+                if (SwingUtilities.isEventDispatchThread()) load();
+                else SwingUtilities.invokeLater(() -> { if (subscription != null) load(); });
+            });
+        }
+        load();
+    }
+
+    public void dispose() {
+        if (subscription != null) { subscription.cancel(); subscription = null; }
+    }
+
     public void load() {
-        Result result = service.getWaitingQueue();
-        if (result.isSuccess()) {
-            view.showQueue(TypedLists.copyOf(result.getData(), QueueEntry.class));
-        } else {
-            view.showError(result.getMessage());
+        try {
+            Result result = service.currentQueue();
+            if (result.isSuccess()) {
+                entries = TypedLists.copyOf(result.getData(), QueueEntry.class);
+                view.showQueue(entries);
+                if (entries.isEmpty()) view.showMessage("Queue is empty. Check in a booked appointment from Appointments.");
+            } else view.showError(result.getMessage());
+        } catch (RuntimeException ex) {
+            view.showError(message(ex, "Could not load the queue."));
         }
     }
 

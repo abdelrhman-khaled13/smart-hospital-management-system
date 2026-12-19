@@ -4,6 +4,9 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.util.List;
+import service.dto.InvoiceSnapshot;
+import javax.swing.JComboBox;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -16,11 +19,18 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-public class BillingPanel extends JPanel implements BillingView {
+public class BillingPanel extends JPanel implements BillingView, UI.mainframe.Navigator.ScreenLifecycle {
     private static final String[] ITEM_COLUMNS = {
         "Description", "Qty", "Unit Price", "Amount"
     };
 
+    private record InvoiceChoice(String id, String patient, String visit, String status, String balance) {
+        @Override public String toString() {
+            return id + "  |  " + patient + "  |  " + visit + "  |  " + status + "  |  " + balance;
+        }
+    }
+    private final JComboBox<InvoiceChoice> invoiceChoices = new JComboBox<>();
+    private String displayedInvoiceId;
     private BillingPresenter presenter;
     private final DefaultTableModel itemsModel = new DefaultTableModel(ITEM_COLUMNS, 0) {
         @Override
@@ -56,6 +66,8 @@ public class BillingPanel extends JPanel implements BillingView {
         add(statusLabel, BorderLayout.SOUTH);
     }
 
+    @Override public void onShow() { if (presenter != null) presenter.reloadCurrent(); }
+
     public void setPresenter(BillingPresenter presenter) {
         this.presenter = presenter;
     }
@@ -68,8 +80,8 @@ public class BillingPanel extends JPanel implements BillingView {
         left.add(invoiceTitle);
         left.add(patientLabel);
 
-        header.add(left, BorderLayout.WEST);
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        header.add(left, BorderLayout.NORTH);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
         JButton createInvoiceButton = new JButton("Create from Visit");
         createInvoiceButton.addActionListener(e -> {
             if (presenter != null) presenter.onCreateInvoice(appointmentIdField.getText());
@@ -84,8 +96,30 @@ public class BillingPanel extends JPanel implements BillingView {
         actions.add(new JLabel("Invoice:"));
         actions.add(invoiceIdField);
         actions.add(loadInvoiceButton);
+        JButton sync = new JButton("Sync Medicines");
+        sync.addActionListener(e -> {
+            if (presenter == null) return;
+            int choice = javax.swing.JOptionPane.showConfirmDialog(this,
+                    "Include any missing dispensed medicines? Check existing items first to avoid duplicate manual charges. "
+                            + "Earlier dispenses without a saved price use the current inventory price.",
+                    "Sync medicine charges", javax.swing.JOptionPane.OK_CANCEL_OPTION);
+            if (choice == javax.swing.JOptionPane.OK_OPTION) presenter.onSyncMedicines();
+        });
+        actions.add(sync);
         actions.add(invoiceStatusLabel);
-        header.add(actions, BorderLayout.EAST);
+        header.add(actions, BorderLayout.CENTER);
+        JPanel finder = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
+        finder.add(new JLabel("Find invoice:"));
+        finder.add(invoiceChoices);
+        JButton open = new JButton("Open Selected");
+        open.addActionListener(e -> {
+            InvoiceChoice choice = (InvoiceChoice) invoiceChoices.getSelectedItem();
+            if (presenter != null && choice != null) presenter.onLoadInvoice(choice.id());
+        });
+        JButton refresh = new JButton("Refresh List");
+        refresh.addActionListener(e -> { if (presenter != null) presenter.loadInvoices(); });
+        finder.add(open); finder.add(refresh);
+        header.add(finder, BorderLayout.SOUTH);
         return header;
     }
 
@@ -135,8 +169,22 @@ public class BillingPanel extends JPanel implements BillingView {
         return summary;
     }
 
+    @Override public void setInvoiceChoices(List<InvoiceSnapshot> invoices) {
+        InvoiceChoice selected = (InvoiceChoice) invoiceChoices.getSelectedItem();
+        String selectedId = displayedInvoiceId != null ? displayedInvoiceId : selected == null ? null : selected.id();
+        invoiceChoices.removeAllItems();
+        for (InvoiceSnapshot invoice : invoices) {
+            InvoiceChoice choice = new InvoiceChoice(invoice.id(), invoice.patientId(), invoice.appointmentId(),
+                    invoice.status().name().replace('_', ' '), invoice.remaining().toString());
+            invoiceChoices.addItem(choice);
+            if (choice.id().equals(selectedId)) invoiceChoices.setSelectedItem(choice);
+        }
+    }
+
     @Override
     public void setInvoiceHeader(String invoiceId, String patientInfo, String status) {
+        displayedInvoiceId = invoiceId;
+        invoiceIdField.setText(invoiceId);
         invoiceTitle.setText("Invoice " + invoiceId);
         patientLabel.setText(patientInfo);
         invoiceStatusLabel.setText(status);

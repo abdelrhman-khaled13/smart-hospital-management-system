@@ -1,0 +1,3 @@
+id,invoiceId,description,quantity,unitPrice,amount
+ITM-0001,INV-0001,Consultation fee,1,150.00,150.00
+ITM-0002,INV-0002,Consultation fee,1,150.00,150.00

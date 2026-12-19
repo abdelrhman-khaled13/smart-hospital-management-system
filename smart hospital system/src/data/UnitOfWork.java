@@ -51,39 +51,45 @@ public final class UnitOfWork {
     public void execute(Work work) throws StorageException {
         Objects.requireNonNull(work, "work");
         boolean outermost = depth == 0;
-        if (outermost) {
-            snapshots = takeSnapshots();
-            rollbackOnly = false;
-            afterCommit.clear();
-        }
-        depth++;
         try {
-            work.run();
-        } catch (StorageException | RuntimeException | Error failure) {
-            rollbackOnly = true;
-            depth--;
             if (outermost) {
-                finish(true);
+                for (Store store : stores) store.reloadIfChanged();
+                for (Store store : stores) store.setTransactionLocked(true);
+                snapshots = takeSnapshots();
+                rollbackOnly = false;
+                afterCommit.clear();
             }
-            throw failure;
-        }
-        depth--;
-        if (!outermost) {
-            return;
-        }
-        if (rollbackOnly) {
-            finish(true);
-            return;
-        }
-        commit();
-        List<AfterCommitAction> callbacks = new ArrayList<>(afterCommit);
-        afterCommit.clear();
-        for (AfterCommitAction callback : callbacks) {
+            depth++;
             try {
-                callback.run();
-            } catch (RuntimeException e) {
-                LOG.log(Level.WARNING, "After-commit callback failed: " + e.getMessage(), e);
+                work.run();
+            } catch (StorageException | RuntimeException | Error failure) {
+                rollbackOnly = true;
+                depth--;
+                if (outermost) {
+                    finish(true);
+                }
+                throw failure;
             }
+            depth--;
+            if (!outermost) {
+                return;
+            }
+            if (rollbackOnly) {
+                finish(true);
+                return;
+            }
+            commit();
+            List<AfterCommitAction> callbacks = new ArrayList<>(afterCommit);
+            afterCommit.clear();
+            for (AfterCommitAction callback : callbacks) {
+                try {
+                    callback.run();
+                } catch (RuntimeException e) {
+                    LOG.log(Level.WARNING, "After-commit callback failed: " + e.getMessage(), e);
+                }
+            }
+        } finally {
+            if (outermost) for (Store store : stores) store.setTransactionLocked(false);
         }
     }
 

@@ -1,0 +1,2 @@
+id,appointmentId,prescriptionId,prescriptionItemId,medicationId,description,quantity,unitPrice,priceSource,invoiceId,createdAt
+CHG-0001,APT-0003,RX-0004,RXI-0004,MED-0001,idk,1,25.00,DISPENSE_PRICE,INV-0003,2026-12-19T03:51:38.850428973

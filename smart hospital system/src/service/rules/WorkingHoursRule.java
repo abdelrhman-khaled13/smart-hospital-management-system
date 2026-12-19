@@ -15,7 +15,7 @@ public final class WorkingHoursRule implements BookingRule {
     }
 
     @Override public ValidationResult validate(BookingRequest request) {
-        if (request == null || request.start() == null) return ValidationResult.valid();
+        if (request == null || request.start() == null || request.end() == null) return ValidationResult.valid();
         LocalTime start = request.start().toLocalTime();
         LocalTime end = request.end().toLocalTime();
         if (start.isBefore(opens) || !start.isBefore(closes) || end.isAfter(closes)) return ValidationResult.invalid("Appointment is outside clinic working hours.");

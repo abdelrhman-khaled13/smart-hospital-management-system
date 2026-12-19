@@ -159,6 +159,7 @@ public final class AppointmentServiceImpl implements AppointmentService {
             Appointment a = (Appointment) value;
             if (doctorId != null && !doctorId.equals(a.getDoctorId())) continue;
             if (patientId != null && !patientId.equals(a.getPatientId())) continue;
+            if (a.getSlot() == null || a.getSlot().getDate() == null) continue;
             LocalDate date = a.getSlot().getDate();
             if (from != null && date.isBefore(from)) continue;
             if (to != null && date.isAfter(to)) continue;

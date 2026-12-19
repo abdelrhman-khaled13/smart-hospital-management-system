@@ -32,7 +32,6 @@ public final class QueueServiceImpl implements QueueService {
     private final EventBus events;
     private final IdGenerator ids;
     private final QueuePolicy policy;
-    private int nextToken = 1;
 
     public QueueServiceImpl(Store queue, Store appointments, AppointmentService appointmentService,
                             UnitOfWork unitOfWork, EventBus events, IdGenerator ids, QueuePolicy policy) {
@@ -40,7 +39,6 @@ public final class QueueServiceImpl implements QueueService {
             throw new IllegalArgumentException("Queue service dependencies are required");
         this.queue = queue; this.appointments = appointments; this.appointmentService = appointmentService;
         this.unitOfWork = unitOfWork; this.events = events; this.ids = ids; this.policy = policy;
-        for (Object item : queue.findAll()) nextToken = Math.max(nextToken, ((QueueEntry) item).getTokenNumber() + 1);
     }
 
     @Override public Result checkIn(String appointmentId, Priority priority) throws StorageException {
@@ -51,7 +49,7 @@ public final class QueueServiceImpl implements QueueService {
         QueueEntry entry = new QueueEntry();
         entry.setId(ids.next("Q")); entry.setAppointmentId(appointment.getId()); entry.setPatientId(appointment.getPatientId());
         entry.setDoctorId(appointment.getDoctorId()); entry.setPriority(priority == null ? Priority.NORMAL : priority);
-        entry.setTokenNumber(nextToken++); entry.setStatus("WAITING"); entry.setCheckedInAt(LocalDateTime.now());
+        entry.setTokenNumber(allocateNextToken()); entry.setStatus("WAITING"); entry.setCheckedInAt(LocalDateTime.now());
         events.beginBatch();
         try {
             unitOfWork.execute(() -> {
@@ -69,18 +67,16 @@ public final class QueueServiceImpl implements QueueService {
             return Result.ok(entry);
         } catch (IllegalStateException ex) {
             events.discardBatch();
-            nextToken--;
             if (ex.getCause() instanceof StorageException) throw (StorageException) ex.getCause();
             return Result.fail(ErrorCode.INVALID_STATE_TRANSITION, ex.getMessage());
         } catch (StorageException ex) {
             events.discardBatch();
-            nextToken--;
             throw ex;
         }
     }
 
-    @Override public Result currentQueue() { return Result.ok(ordered(null, "WAITING")); }
-    @Override public Result currentQueueFor(String doctorId) { return Result.ok(ordered(doctorId, "WAITING")); }
+    @Override public Result currentQueue() { return Result.ok(activeQueue(null)); }
+    @Override public Result currentQueueFor(String doctorId) { return Result.ok(activeQueue(doctorId)); }
 
     @Override public Result callNext(String doctorId) throws StorageException {
         QueueEntry[] waiting = ordered(doctorId, "WAITING");
@@ -166,6 +162,22 @@ public final class QueueServiceImpl implements QueueService {
             }
         }
         return Result.ok(new QueueStats(waiting, called, active, seen == 0 ? 0 : (double) waitMinutes / seen));
+    }
+
+    private QueueEntry[] activeQueue(String doctorId) {
+        List<QueueEntry> entries = new ArrayList<>();
+        for (String status : new String[]{"WAITING", "CALLED", "IN_CONSULTATION"}) {
+            for (QueueEntry entry : ordered(doctorId, status)) entries.add(entry);
+        }
+        return entries.toArray(new QueueEntry[0]);
+    }
+
+    private int allocateNextToken() {
+        int max = 0;
+        for (Entity value : queue.findAll()) {
+            max = Math.max(max, ((QueueEntry) value).getTokenNumber());
+        }
+        return Math.addExact(max, 1);
     }
 
     private QueueEntry[] ordered(String doctorId, String status) {

@@ -3,6 +3,7 @@ package service.impl;
 import common.ErrorCode;
 import common.IdGenerator;
 import common.Result;
+import common.PersonInputValidator;
 import common.StorageException;
 import data.Entity;
 import data.Store;
@@ -32,8 +33,8 @@ public final class DoctorServiceImpl implements DoctorService {
     @Override public Result addDoctor(DoctorDraft draft) throws StorageException {
         String problem = validate(draft);
         if (problem != null) return Result.fail(ErrorCode.VALIDATION_FAILED, problem);
+        if (findPhone(draft.phone(), null) != null) return Result.fail(ErrorCode.DUPLICATE_ENTRY, "A doctor with this phone number already exists.");
         Doctor doctor = fromDraft(ids.next("DOC"), draft, true);
-        if (findPhone(doctor.getPhone(), null) != null) return Result.fail(ErrorCode.DUPLICATE_ENTRY, "A doctor with this phone number already exists.");
         unitOfWork.execute(() -> { doctors.save(doctor); });
         return Result.ok(doctor);
     }
@@ -107,14 +108,16 @@ public final class DoctorServiceImpl implements DoctorService {
 
     private String validate(DoctorDraft draft) {
         if (draft == null) return "Doctor details are required.";
-        if (blank(draft.fullName())) return "Doctor name is required.";
-        if (blank(draft.phone())) return "Doctor phone is required.";
-        if (blank(draft.specialty())) return "Doctor specialty is required.";
+        List<String> errors = new ArrayList<>();
+        PersonInputValidator.check(errors, "Doctor", draft.fullName(), draft.phone());
+        if (blank(draft.specialty())) errors.add("Doctor specialty is required.");
         if (!blank(draft.departmentId())) {
             Department department = findDepartment(draft.departmentId());
-            if (department == null || !department.isActive()) return "Select an active department.";
+            if (department == null || !department.isActive()) errors.add("Select an active department.");
         }
-        if (draft.consultationFee() == null || draft.consultationFee().isNegative()) return "Consultation fee cannot be negative.";
+        if (draft.consultationFee() == null || draft.consultationFee().isNegative())
+            errors.add("Consultation fee cannot be negative.");
+        if (!errors.isEmpty()) return String.join(" ", errors);
         return null;
     }
 

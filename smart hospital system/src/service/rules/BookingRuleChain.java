@@ -3,6 +3,7 @@ package service.rules;
 import common.Clock;
 import common.ValidationResult;
 import service.dto.BookingRequest;
+import java.util.ArrayList;
 
 public final class BookingRuleChain implements BookingRule {
     private final BookingRule[] rules;
@@ -15,11 +16,11 @@ public final class BookingRuleChain implements BookingRule {
     }
 
     @Override public ValidationResult validate(BookingRequest request) {
+        ArrayList<String> errors = new ArrayList<>();
         for (BookingRule rule : rules) {
-            ValidationResult result = rule.validate(request);
-            if (!result.isValid()) return result;
+            errors.addAll(rule.validate(request).getErrors());
         }
-        return ValidationResult.valid();
+        return ValidationResult.of(errors);
     }
 
     public static BookingRuleChain standard() {

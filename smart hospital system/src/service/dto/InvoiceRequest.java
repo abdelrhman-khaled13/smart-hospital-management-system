@@ -5,7 +5,15 @@ import java.util.Arrays;
 import java.util.Objects;
 
 
-public record InvoiceRequest(String appointmentId, InvoiceItemDraft[] additionalItems, Money discount) {
+public record InvoiceRequest(String appointmentId, InvoiceItemDraft[] additionalItems, Money discount, boolean syncExisting) {
+    public InvoiceRequest(String appointmentId, InvoiceItemDraft[] additionalItems, Money discount) {
+        this(appointmentId, additionalItems, discount, false);
+    }
+
+    public static InvoiceRequest syncMedicines(String appointmentId) {
+        return new InvoiceRequest(appointmentId, null, Money.ZERO, true);
+    }
+
 
     public InvoiceRequest {
         additionalItems = copyItems(additionalItems);
@@ -27,14 +35,15 @@ public record InvoiceRequest(String appointmentId, InvoiceItemDraft[] additional
         InvoiceRequest other = (InvoiceRequest) o;
         return Objects.equals(appointmentId, other.appointmentId)
                 && Arrays.equals(additionalItems, other.additionalItems)
-                && Objects.equals(discount, other.discount);
+                && Objects.equals(discount, other.discount)
+                && syncExisting == other.syncExisting;
     }
 
     @Override
     public int hashCode() {
         int result = Objects.hash(appointmentId, discount);
         result = 31 * result + Arrays.hashCode(additionalItems);
-        return result;
+        return 31 * result + Boolean.hashCode(syncExisting);
     }
 
     @Override
@@ -42,6 +51,7 @@ public record InvoiceRequest(String appointmentId, InvoiceItemDraft[] additional
         return "InvoiceRequest[appointmentId=" + appointmentId
                 + ", additionalItems=" + Arrays.toString(additionalItems)
                 + ", discount=" + discount
+                + ", syncExisting=" + syncExisting
                 + "]";
     }
 

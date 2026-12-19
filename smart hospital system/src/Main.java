@@ -16,7 +16,7 @@ public class Main {
         UI.login.LoginPanel loginPanel = new UI.login.LoginPanel();
         UI.login.LoginPresenter loginPresenter =
                 new UI.login.LoginPresenter(loginPanel, appContext.authService());
-        final boolean[] startupWarningsShown = {false};
+
         loginPresenter.setOnLoginSuccess(() -> {
             domain.people.UserAccount user = appContext.authService().currentUser();
             if (user != null) {
@@ -24,9 +24,9 @@ public class Main {
             }
             mainFrame.showApplication();
             String[] warnings = appContext.storageWarnings();
-            if (!startupWarningsShown[0] && warnings.length > 0) {
-                startupWarningsShown[0] = true;
-                mainFrame.showStorageWarnings(warnings);
+            if (warnings.length > 0) mainFrame.showStorageWarnings(warnings);
+            for (data.Store store : appContext.storesNeedingRepair()) {
+                UI.component.StorageNotifications.offerClean(mainFrame, store);
             }
         });
         loginPanel.setPresenter(loginPresenter);

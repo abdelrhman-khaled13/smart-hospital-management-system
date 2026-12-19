@@ -65,6 +65,16 @@ public final class Store {
     private boolean primaryTrusted;
     private LoadSource loadSource;
     private String loadWarning;
+    private boolean needsRepair;
+    private boolean externalInvalid;
+    private boolean reloading;
+    private boolean transactionLocked;
+    private FileStamp stamp;
+    private Runnable onReload;
+    private java.util.function.Function<Entity, String> uniqueKey;
+    private String uniqueLabel;
+
+    private record FileStamp(java.nio.file.attribute.FileTime modified, long size) {}
 
     public Store(String name, Path file, Path backup, RowCodec codec) {
         this(name, file, backup, codec, List::of);
@@ -89,6 +99,9 @@ public final class Store {
         this.backup = Objects.requireNonNull(backup, "backup");
         this.codec = Objects.requireNonNull(codec, "codec");
         load(Objects.requireNonNull(seed, "seed"));
+        try { stamp = fileStamp(); } catch (java.io.IOException ex) {
+            loadWarning = name + ": could not check the data file: " + ex.getMessage();
+        }
     }
 
     // ---- reads ----
@@ -99,14 +112,17 @@ public final class Store {
 
     
     public List<Entity> findAll() {
+        reloadIfChanged();
         return new ArrayList<>(items.values());
     }
 
     public Optional<Entity> findById(String id) {
+        reloadIfChanged();
         return Optional.ofNullable(items.get(id));
     }
 
     public List<Entity> find(Predicate<? super Entity> filter) {
+        reloadIfChanged();
         List<Entity> result = new ArrayList<>();
         for (Entity item : items.values()) {
             if (filter.test(item)) {
@@ -117,10 +133,12 @@ public final class Store {
     }
 
     public boolean exists(String id) {
+        reloadIfChanged();
         return items.containsKey(id);
     }
 
     public int count() {
+        reloadIfChanged();
         return items.size();
     }
 
@@ -160,8 +178,14 @@ public final class Store {
 
    
     public void persist() throws StorageException {
-        if (!dirty) {
-            return;
+        if (!dirty) return;
+        if (needsRepair || externalInvalid)
+            throw new StorageException(name + ": repair the CSV before saving changes.");
+        try {
+            if (!Objects.equals(stamp, fileStamp()))
+                throw new StorageException(name + ": the CSV changed during the operation. Reload and try again.");
+        } catch (java.io.IOException ex) {
+            throw new StorageException(name + ": could not check the CSV before saving.", ex);
         }
         List<String[]> rows = new ArrayList<>(items.size() + 1);
         rows.add(codec.header().toArray(new String[0]));
@@ -171,6 +195,9 @@ public final class Store {
         SafeFileWriter.writeAtomically(file, backup, Csv.format(rows), primaryTrusted);
         dirty = false;
         primaryTrusted = true;
+        try { stamp = fileStamp(); } catch (java.io.IOException ex) {
+            throw new StorageException(name + ": could not check the saved CSV.", ex);
+        }
     }
 
     // ---- Memento ----
@@ -204,19 +231,95 @@ public final class Store {
         return loadWarning;
     }
 
+    public void setUniqueKeyExtractor(java.util.function.Function<Entity, String> extractor, String label) {
+        uniqueKey = extractor;
+        uniqueLabel = label;
+        reload(true);
+    }
+
+    public void setOnReload(Runnable callback) { onReload = callback; }
+    public void setTransactionLocked(boolean locked) { transactionLocked = locked; }
+
+    public boolean reloadIfChanged() { return reload(false); }
+    public boolean forceReload() { return reload(true); }
+
+    private FileStamp fileStamp() throws java.io.IOException {
+        if (!java.nio.file.Files.exists(file)) return null;
+        return new FileStamp(java.nio.file.Files.getLastModifiedTime(file), java.nio.file.Files.size(file));
+    }
+
+    private boolean reload(boolean force) {
+        if (dirty || reloading || transactionLocked) return false;
+        try {
+            FileStamp current = fileStamp();
+            if (!force && Objects.equals(current, stamp)) return false;
+            if (current == null && stamp == null && !externalInvalid) return false;
+            reloading = true;
+            stamp = current;
+            Attempt attempt = tryRead(file);
+            if (STATUS_OK.equals(attempt.status())) {
+                needsRepair = !attempt.issues().isEmpty();
+                externalInvalid = false;
+                String warning = needsRepair ? name + ": skipped records. "
+                        + String.join("; ", attempt.issues()) + " (repair the CSV before saving)." : null;
+                adopt(attempt.entities(), LoadSource.PRIMARY, false, !needsRepair, warning);
+            } else {
+                externalInvalid = true;
+                loadWarning = name + ": external CSV change could not be loaded ("
+                        + attempt.problem() + "). Keeping the last valid records.";
+                LOG.warning(loadWarning);
+            }
+            if (onReload != null) onReload.run();
+            return !externalInvalid;
+        } catch (java.io.IOException ex) {
+            LOG.warning(name + ": could not check data file: " + ex.getMessage());
+            return false;
+        } finally {
+            reloading = false;
+        }
+    }
+
+    public boolean needsRepair() { return needsRepair; }
+
+    public void repairAndSave() throws StorageException {
+        if (!needsRepair) return;
+        // Preserve the original, including rows that could not be loaded.
+        Path original = file.resolveSibling(file.getFileName() + ".before-clean-" + System.currentTimeMillis());
+        try {
+            java.nio.file.Files.copy(file, original);
+        } catch (java.io.IOException ex) {
+            throw new StorageException("Could not preserve the original " + file.getFileName(), ex);
+        }
+        boolean wasDirty = dirty;
+        needsRepair = false;
+        dirty = true;
+        primaryTrusted = false;
+        try {
+            persist();
+            loadWarning = null;
+        } catch (StorageException ex) {
+            needsRepair = true;
+            dirty = wasDirty;
+            throw ex;
+        }
+    }
+
     // ---- loading ----
 
     private static final String STATUS_MISSING = "MISSING";
     private static final String STATUS_OK = "OK";
     private static final String STATUS_UNREADABLE = "UNREADABLE";
 
-    private record Attempt(String status, List<Entity> entities, String problem) {
+    private record Attempt(String status, List<Entity> entities, String problem, List<String> issues) {
     }
 
     private void load(Supplier<? extends List<? extends Entity>> seed) {
         Attempt primary = tryRead(file);
         if (STATUS_OK.equals(primary.status())) {
-            adopt(primary.entities(), LoadSource.PRIMARY, false, true, null);
+            needsRepair = !primary.issues().isEmpty();
+            String warning = needsRepair ? name + ": skipped records. " + String.join("; ", primary.issues())
+                    + " (repair the CSV before saving)." : null;
+            adopt(primary.entities(), LoadSource.PRIMARY, false, !needsRepair, warning);
             return;
         }
 
@@ -275,11 +378,11 @@ public final class Store {
         try {
             Optional<String> read = SafeFileWriter.read(path);
             if (read.isEmpty()) {
-                return new Attempt(STATUS_MISSING, List.of(), null);
+                return new Attempt(STATUS_MISSING, List.of(), null, List.of());
             }
             content = read.get();
         } catch (StorageException e) {
-            return new Attempt(STATUS_UNREADABLE, List.of(), e.getMessage());
+            return new Attempt(STATUS_UNREADABLE, List.of(), e.getMessage(), List.of());
         }
 
         try {
@@ -288,23 +391,34 @@ public final class Store {
                 throw new IllegalArgumentException("file is empty");
             }
             String[] header = rows.get(0);
-            if (!List.of(header).equals(codec.header())) {
+            if (!codec.acceptsHeader(header)) {
                 throw new IllegalArgumentException("unexpected header " + List.of(header));
             }
             Map<String, Entity> loaded = new LinkedHashMap<>();
+            List<String> issues = new ArrayList<>();
+            java.util.Set<String> keys = new java.util.HashSet<>();
             for (int i = 1; i < rows.size(); i++) {
                 String[] row = rows.get(i);
-                if (row.length == 1 && row[0].isEmpty()) {
-                    continue; // blank line
-                }
-                Entity entity = codec.fromRow(row);
-                if (loaded.put(entity.getId(), entity) != null) {
-                    throw new IllegalArgumentException("duplicate id " + entity.getId());
+                if (row.length == 1 && row[0].isEmpty()) continue;
+                try {
+                    Entity entity = codec.fromRow(row);
+                    if (entity.getId() == null || entity.getId().isBlank())
+                        throw new IllegalArgumentException("ID is required");
+                    if (loaded.containsKey(entity.getId()))
+                        throw new IllegalArgumentException("duplicate ID " + entity.getId());
+                    if (uniqueKey != null) {
+                        String key = uniqueKey.apply(entity);
+                        if (key != null && !key.isBlank() && !keys.add(key.trim().toLowerCase(java.util.Locale.ROOT)))
+                            throw new IllegalArgumentException("duplicate " + uniqueLabel);
+                    }
+                    loaded.put(entity.getId(), entity);
+                } catch (RuntimeException ex) {
+                    issues.add("record " + (i + 1) + ": " + ex.getMessage());
                 }
             }
-            return new Attempt(STATUS_OK, new ArrayList<>(loaded.values()), null);
+            return new Attempt(STATUS_OK, new ArrayList<>(loaded.values()), null, issues);
         } catch (RuntimeException e) {
-            return new Attempt(STATUS_UNREADABLE, List.of(), e.getMessage());
+            return new Attempt(STATUS_UNREADABLE, List.of(), e.getMessage(), List.of());
         }
     }
 }

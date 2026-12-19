@@ -49,6 +49,7 @@ public interface AppointmentService {
     }
 
     default Result getAll() {
-        return onDate(LocalDate.now());
+        // The appointment list includes bookings on every date.
+        return onDate(null);
     }
 }

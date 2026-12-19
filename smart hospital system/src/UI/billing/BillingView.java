@@ -12,4 +12,5 @@ public interface BillingView {
     void setPaymentHistory(String historyText);
     void setStatusMessage(String message, boolean isError);
     void clearPaymentInput();
+    default void setInvoiceChoices(java.util.List<service.dto.InvoiceSnapshot> invoices) {}
 }

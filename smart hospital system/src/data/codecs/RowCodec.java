@@ -13,6 +13,10 @@ public interface RowCodec {
     
     List<String> header();
 
+    default boolean acceptsHeader(String[] header) {
+        return List.of(header).equals(header());
+    }
+
     String[] toRow(Entity entity);
 
     Entity fromRow(String[] row);

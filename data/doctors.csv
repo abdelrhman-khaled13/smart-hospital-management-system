@@ -1,0 +1,3 @@
+id,name,phone,specialty,departmentId,fee,active
+DOC-0001,Khamy,01000000000,eye,DEP-0001,150.00,true
+DOC-0003,khamy2,01000000001,eye,DEP-0001,150.00,true

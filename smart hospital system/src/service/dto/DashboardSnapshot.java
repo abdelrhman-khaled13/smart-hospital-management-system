@@ -10,5 +10,12 @@ public record DashboardSnapshot(
         int completedConsultations,
         int cancellations,
         Money revenueToday,
-        int lowStockMedications) {
+        int lowStockMedications,
+        int registeredUsers) {
+    public DashboardSnapshot(int registeredPatients, int patientsToday, int appointmentsToday,
+                             int waitingPatients, int completedConsultations, int cancellations,
+                             Money revenueToday, int lowStockMedications) {
+        this(registeredPatients, patientsToday, appointmentsToday, waitingPatients, completedConsultations,
+                cancellations, revenueToday, lowStockMedications, 0);
+    }
 }

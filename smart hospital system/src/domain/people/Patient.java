@@ -10,6 +10,7 @@ public class Patient implements Entity {
     private String address;
     private LocalDate dateOfBirth;
     private String emergencyContact;
+    private String allergies = "";
     private boolean active = true;
 
     public Patient() {
@@ -23,6 +24,11 @@ public class Patient implements Entity {
             LocalDate dateOfBirth,
             String emergencyContact,
             boolean active) {
+        this(id, name, phone, address, dateOfBirth, emergencyContact, active, "");
+    }
+
+    public Patient(String id, String name, String phone, String address, LocalDate dateOfBirth,
+                   String emergencyContact, boolean active, String allergies) {
         this.id = id;
         this.name = name;
         this.phone = phone;
@@ -30,6 +36,7 @@ public class Patient implements Entity {
         this.dateOfBirth = dateOfBirth;
         this.emergencyContact = emergencyContact;
         this.active = active;
+        this.allergies = allergies == null ? "" : allergies.trim();
     }
 
     @Override
@@ -45,6 +52,8 @@ public class Patient implements Entity {
     public void setDateOfBirth(LocalDate dateOfBirth) { this.dateOfBirth = dateOfBirth; }
     public String getEmergencyContact() { return emergencyContact; }
     public void setEmergencyContact(String emergencyContact) { this.emergencyContact = emergencyContact; }
+    public String getAllergies() { return allergies; }
+    public void setAllergies(String allergies) { this.allergies = allergies == null ? "" : allergies.trim(); }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
 }

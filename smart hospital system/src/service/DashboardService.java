@@ -20,6 +20,7 @@ public interface DashboardService {
         if (result.isSuccess() && result.getValue() instanceof service.dto.DashboardSnapshot) {
             service.dto.DashboardSnapshot snapshot = (service.dto.DashboardSnapshot) result.getValue();
             counters.put("patients", snapshot.registeredPatients());
+            counters.put("users", snapshot.registeredUsers());
             counters.put("appointmentsToday", snapshot.appointmentsToday());
             counters.put("waiting", snapshot.waitingPatients());
             counters.put("completed", snapshot.completedConsultations());

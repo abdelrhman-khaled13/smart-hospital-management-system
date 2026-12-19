@@ -30,6 +30,7 @@ public final class DashboardServiceImpl implements DashboardService {
     private final ActivityLog activityLog;
     private final Store payments;
     private final Store medications;
+    private final Store users;
 
     public DashboardServiceImpl(Store patients, Store doctors, Store departments, Store appointments, Store queue, ActivityLog activityLog) {
         this(patients, doctors, departments, appointments, queue, activityLog, null, null);
@@ -37,6 +38,12 @@ public final class DashboardServiceImpl implements DashboardService {
 
     public DashboardServiceImpl(Store patients, Store doctors, Store departments, Store appointments, Store queue,
                                 ActivityLog activityLog, Store payments, Store medications) {
+        this(patients, doctors, departments, appointments, queue, activityLog, payments, medications, null);
+    }
+
+    public DashboardServiceImpl(Store patients, Store doctors, Store departments, Store appointments, Store queue,
+                                ActivityLog activityLog, Store payments, Store medications, Store users) {
+        this.users = users;
         this.patients = patients; this.doctors = doctors; this.departments = departments;
         this.appointments = appointments; this.queue = queue; this.activityLog = activityLog;
         this.payments = payments; this.medications = medications;
@@ -69,7 +76,7 @@ public final class DashboardServiceImpl implements DashboardService {
             if (Integer.parseInt(medication.get(3)) <= Integer.parseInt(medication.get(4))) lowStock++;
         }
         return Result.ok(new DashboardSnapshot(patients.count(), patientsToday, appointmentsToday, waiting,
-                completed, cancellations, revenueToday, lowStock));
+                completed, cancellations, revenueToday, lowStock, users == null ? 0 : users.count()));
     }
 
     @Override public Result schedule(LocalDate date) {

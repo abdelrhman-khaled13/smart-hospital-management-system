@@ -33,48 +33,34 @@ public final class Csv {
   
     public static List<String[]> parse(String content) {
         List<String[]> rows = new ArrayList<>();
+        if (content == null || content.isEmpty()) return rows;
         List<String> row = new ArrayList<>();
         StringBuilder field = new StringBuilder();
-        boolean inQuotes = false;
-        int n = content.length();
-
-        for (int i = 0; i < n; i++) {
+        boolean quoted = false, closed = false;
+        int start = content.charAt(0) == '\uFEFF' ? 1 : 0;
+        for (int i = start; i < content.length(); i++) {
             char c = content.charAt(i);
-            if (inQuotes) {
-                if (c == '"') {
-                    if (i + 1 < n && content.charAt(i + 1) == '"') {
-                        field.append('"');
-                        i++;
-                    } else {
-                        inQuotes = false;
-                    }
-                } else {
-                    field.append(c);
+            if (quoted) {
+                if (c != '"') field.append(c);
+                else if (i + 1 < content.length() && content.charAt(i + 1) == '"') {
+                    field.append('"'); i++;
+                } else { quoted = false; closed = true; }
+            } else if (c == ',' || c == '\n' || c == '\r') {
+                row.add(field.toString()); field.setLength(0); closed = false;
+                if (c != ',') {
+                    if (c == '\r' && i + 1 < content.length() && content.charAt(i + 1) == '\n') i++;
+                    rows.add(row.toArray(new String[0])); row.clear();
                 }
-            } else if (c == '"' && field.length() == 0) {
-                inQuotes = true;
-            } else if (c == ',') {
-                row.add(field.toString());
-                field.setLength(0);
-            } else if (c == '\n' || c == '\r') {
-                if (c == '\r' && i + 1 < n && content.charAt(i + 1) == '\n') {
-                    i++;
-                }
-                row.add(field.toString());
-                field.setLength(0);
-                rows.add(row.toArray(new String[0]));
-                row.clear();
-            } else {
-                field.append(c);
-            }
+            } else if (closed) {
+                throw new IllegalArgumentException("Unexpected character after closing quote at index " + i);
+            } else if (c == '"') {
+                if (field.length() != 0) throw new IllegalArgumentException("Unexpected quote at index " + i);
+                quoted = true;
+            } else field.append(c);
         }
-
-        if (inQuotes) {
-            throw new IllegalArgumentException("Unterminated quoted field");
-        }
-        if (field.length() > 0 || !row.isEmpty()) {
-            row.add(field.toString());
-            rows.add(row.toArray(new String[0]));
+        if (quoted) throw new IllegalArgumentException("Unterminated quoted field");
+        if (field.length() > 0 || !row.isEmpty() || closed) {
+            row.add(field.toString()); rows.add(row.toArray(new String[0]));
         }
         return rows;
     }

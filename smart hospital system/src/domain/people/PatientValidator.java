@@ -1,14 +1,28 @@
 package domain.people;
 
 import common.ValidationResult;
+import common.PersonInputValidator;
+import service.dto.PatientDraft;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class PatientValidator {
+    public ValidationResult validateDraft(PatientDraft draft) {
+        if (draft == null) return ValidationResult.invalid("Patient details are required.");
+        return validateFields(draft.fullName(), draft.phone(), draft.dateOfBirth());
+    }
+
     public ValidationResult validate(Patient patient) {
         if (patient == null) return ValidationResult.invalid("Patient details are required.");
-        if (patient.getName() == null || patient.getName().isBlank()) return ValidationResult.invalid("Patient name is required.");
-        if (patient.getPhone() == null || patient.getPhone().isBlank()) return ValidationResult.invalid("Patient phone is required.");
-        if (patient.getDateOfBirth() == null) return ValidationResult.invalid("Date of birth is required.");
-        if (patient.getDateOfBirth().isAfter(java.time.LocalDate.now())) return ValidationResult.invalid("Date of birth cannot be in the future.");
-        return ValidationResult.valid();
+        return validateFields(patient.getName(), patient.getPhone(), patient.getDateOfBirth());
+    }
+
+    private ValidationResult validateFields(String name, String phone, LocalDate dob) {
+        List<String> errors = new ArrayList<>();
+        PersonInputValidator.check(errors, "Patient", name, phone);
+        if (dob == null) errors.add("Date of birth is required (yyyy-MM-dd).");
+        else if (dob.isAfter(LocalDate.now())) errors.add("Date of birth cannot be in the future.");
+        return ValidationResult.of(errors);
     }
 }

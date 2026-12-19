@@ -1,0 +1,5 @@
+id,prescriptionId,medicationId,dosage,frequency,durationDays,quantity,instructions,dispensed
+RXI-0001,RX-0001,MED-0001,1,1,1,1,idk (5 times aday),1
+RXI-0002,RX-0002,MED-0001,2,1,5,1,idk,1
+RXI-0003,RX-0003,MED-0001,1,1,1,1,uhhbj,1
+RXI-0004,RX-0004,MED-0001,3,1,1,1,dsf,1

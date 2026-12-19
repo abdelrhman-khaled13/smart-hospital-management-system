@@ -50,20 +50,25 @@ public final class ReportServiceImpl implements ReportService {
 
     private Report financialSummary(LocalDate from, LocalDate to) {
         Money invoiced = Money.ZERO, paid = Money.ZERO, outstanding = Money.ZERO;
-        int count = 0;
+        int count = 0, unpaidCount = 0, partialCount = 0, paidCount = 0;
         for (Object value : invoices.findAll()) {
             StoredRow row = (StoredRow) value;
             if (!inRange(row.get(8), from, to)) continue;
             count++;
+            if ("PARTIALLY_PAID".equals(row.get(7))) partialCount++;
+            else if ("PAID".equals(row.get(7))) paidCount++;
+            else if ("UNPAID".equals(row.get(7))) unpaidCount++;
             Money total = Money.parse(row.get(5));
             Money received = Money.parse(row.get(6));
             invoiced = invoiced.add(total); paid = paid.add(received); outstanding = outstanding.add(total.subtract(received));
         }
         return new Report("Financial Summary", from, to,
-                new String[]{"Invoices", "Invoiced (EGP)", "Paid (EGP)", "Outstanding (EGP)"},
-                new String[][]{{String.valueOf(count), invoiced.toPlainString(), paid.toPlainString(), outstanding.toPlainString()}},
-                new String[][]{{"Invoice count", String.valueOf(count)}, {"Invoiced", invoiced.toPlainString()},
-                        {"Paid", paid.toPlainString()}, {"Outstanding", outstanding.toPlainString()}});
+                new String[]{"Invoices", "Unpaid", "Partially paid", "Paid", "Invoiced (EGP)", "Received (EGP)", "Outstanding (EGP)"},
+                new String[][]{{String.valueOf(count), String.valueOf(unpaidCount), String.valueOf(partialCount),
+                        String.valueOf(paidCount), invoiced.toPlainString(), paid.toPlainString(), outstanding.toPlainString()}},
+                new String[][]{{"Invoice count", String.valueOf(count)}, {"Partially paid", String.valueOf(partialCount)},
+                        {"Invoiced (EGP)", invoiced.toPlainString()}, {"Received (EGP)", paid.toPlainString()},
+                        {"Outstanding (EGP)", outstanding.toPlainString()}});
     }
 
     private Report unpaidBalances(LocalDate from, LocalDate to) {

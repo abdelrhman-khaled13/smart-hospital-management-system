@@ -22,7 +22,7 @@ public interface PatientService {
     default Result register(domain.people.Patient patient) throws StorageException {
         if (patient == null) return Result.fail(common.ErrorCode.VALIDATION_FAILED, "Patient is required.");
         return register(new PatientDraft(patient.getName(), patient.getPhone(), patient.getAddress(),
-                patient.getDateOfBirth(), patient.getEmergencyContact(), null, null));
+                patient.getDateOfBirth(), patient.getEmergencyContact(), null, patient.getAllergies()));
     }
 
     default Result search(String text) {

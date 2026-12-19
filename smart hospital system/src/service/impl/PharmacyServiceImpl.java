@@ -20,6 +20,9 @@ import service.dto.MedicationDraft;
 import service.dto.PrescriptionDraft;
 import service.dto.PrescriptionLine;
 import service.dto.PrescriptionReceipt;
+import service.dto.PrescriptionDetails;
+import service.dto.PrescriptionItemView;
+import service.dto.PrescriptionSummary;
 import service.dto.StockCheck;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -39,15 +42,22 @@ public final class PharmacyServiceImpl implements PharmacyService {
     private final UnitOfWork unitOfWork;
     private final EventBus events;
     private final IdGenerator ids;
+    private final BillingServiceImpl billing;
 
     public PharmacyServiceImpl(Store medications, Store prescriptions, Store items, Store consultations,
                                Store appointments, UnitOfWork unitOfWork, EventBus events, IdGenerator ids) {
+        this(medications, prescriptions, items, consultations, appointments, unitOfWork, events, ids, null);
+    }
+
+    public PharmacyServiceImpl(Store medications, Store prescriptions, Store items, Store consultations,
+                               Store appointments, UnitOfWork unitOfWork, EventBus events, IdGenerator ids,
+                               BillingServiceImpl billing) {
         if (medications == null || prescriptions == null || items == null || consultations == null
                 || appointments == null || unitOfWork == null || events == null || ids == null)
             throw new IllegalArgumentException("Pharmacy service dependencies are required.");
         this.medications = medications; this.prescriptions = prescriptions; this.items = items;
         this.consultations = consultations; this.appointments = appointments; this.unitOfWork = unitOfWork;
-        this.events = events; this.ids = ids;
+        this.events = events; this.ids = ids; this.billing = billing;
     }
 
     @Override public Result createPrescription(PrescriptionDraft draft) throws StorageException {
@@ -69,17 +79,22 @@ public final class PharmacyServiceImpl implements PharmacyService {
                     || clean(line.dosage()).isEmpty() || clean(line.frequency()).isEmpty())
                 return Result.fail(ErrorCode.VALIDATION_FAILED, "Each prescription item needs a medicine, dosage, frequency, duration and positive quantity.");
             boolean freeText = "FREE_TEXT".equalsIgnoreCase(line.medicationId().trim());
+            String medicationId = "FREE_TEXT";
+            if (!freeText) {
+                StoredRow medication = resolveMedication(line.medicationId());
+                if (medication == null || !"true".equals(medication.get(6)))
+                    return Result.fail(ErrorCode.NOT_FOUND, "Active medication was not found. Enter its exact name or ID.");
+                medicationId = medication.getId();
+            }
             for (StoredRow priorRow : rows) {
-                if (priorRow.get(2).equalsIgnoreCase(line.medicationId().trim()))
+                if (priorRow.get(2).equalsIgnoreCase(medicationId))
                     return Result.fail(ErrorCode.VALIDATION_FAILED, "A medication can appear only once in a prescription.");
             }
-            if (!freeText && findMedication(line.medicationId()) == null)
-                return Result.fail(ErrorCode.NOT_FOUND, "Medication " + line.medicationId() + " was not found.");
-            rows.add(new StoredRow(ids.next("RXI"), prescriptionId, line.medicationId().trim(), clean(line.dosage()),
+            rows.add(new StoredRow(ids.next("RXI"), prescriptionId, medicationId, clean(line.dosage()),
                     clean(line.frequency()), String.valueOf(line.durationDays()), String.valueOf(line.quantity()),
                     clean(line.instructions()), "0"));
             if (reason.length() > 0) reason.append("; ");
-            reason.append(freeText ? clean(line.instructions()) : line.medicationId().trim());
+            reason.append(freeText ? clean(line.instructions()) : medicationId);
         }
         StoredRow prescription = new StoredRow(prescriptionId, consultation.getId(), appointment.getId(),
                 appointment.getPatientId(), "PENDING", reason.toString(), LocalDateTime.now().toString());
@@ -93,14 +108,23 @@ public final class PharmacyServiceImpl implements PharmacyService {
 
     @Override public Result getPrescription(String prescriptionId) {
         StoredRow row = findPrescription(prescriptionId);
-        return row == null ? Result.fail(ErrorCode.NOT_FOUND, "Prescription was not found.") : Result.ok(row);
+        if (row == null) return Result.fail(ErrorCode.NOT_FOUND, "Prescription was not found.");
+        List<PrescriptionItemView> details = new ArrayList<>();
+        for (StoredRow item : itemsFor(row.getId())) {
+            StoredRow medication = findMedication(item.get(2));
+            String name = "FREE_TEXT".equalsIgnoreCase(item.get(2)) ? "Unlinked text"
+                    : medication == null ? "Unknown medication" : medication.get(1);
+            details.add(new PrescriptionItemView(item.getId(), item.get(2), name, item.get(3), item.get(4),
+                    intValue(item.get(5), 0), intValue(item.get(6), 0), item.get(7), intValue(item.get(8), 0)));
+        }
+        return Result.ok(new PrescriptionDetails(summary(row), details));
     }
 
     @Override public Result pendingPrescriptions() {
-        List<StoredRow> result = new ArrayList<>();
+        List<PrescriptionSummary> result = new ArrayList<>();
         for (Entity value : prescriptions.findAll()) {
             StoredRow row = (StoredRow) value;
-            if ("PENDING".equals(row.get(4)) || "PARTIALLY_DISPENSED".equals(row.get(4))) result.add(row);
+            if ("PENDING".equals(row.get(4)) || "PARTIALLY_DISPENSED".equals(row.get(4))) result.add(summary(row));
         }
         return Result.ok(result);
     }
@@ -145,29 +169,54 @@ public final class PharmacyServiceImpl implements PharmacyService {
 
         List<StoredRow> medicationUpdates = new ArrayList<>();
         List<StoredRow> itemUpdates = new ArrayList<>();
+        List<DispensedCharge> charges = new ArrayList<>();
         boolean fullyDispensed = true;
+        java.util.Set<String> selectedMedications = new java.util.HashSet<>();
         for (StoredRow item : requestedItems) {
+            if ("FREE_TEXT".equalsIgnoreCase(item.get(2))) {
+                PrescriptionLine replacement = legacyReplacement(request, item.getId());
+                if (replacement == null)
+                    return Result.fail(ErrorCode.VALIDATION_FAILED, "Link this text to an inventory medication and enter the prescribed details first.");
+                if (replacement.medicationId() == null || "FREE_TEXT".equalsIgnoreCase(replacement.medicationId())
+                        || replacement.quantity() <= 0 || replacement.durationDays() <= 0
+                        || clean(replacement.dosage()).isEmpty() || clean(replacement.frequency()).isEmpty()
+                        || intValue(item.get(8), 0) != 0)
+                    return Result.fail(ErrorCode.VALIDATION_FAILED, "Enter a medication, dosage, frequency, duration and quantity for the unlinked item.");
+                StoredRow linked = resolveMedication(replacement.medicationId());
+                if (linked == null || !"true".equals(linked.get(6)))
+                    return Result.fail(ErrorCode.NOT_FOUND, "Active medication was not found. Enter its exact name or ID.");
+                for (StoredRow other : prescribedItems) {
+                    if (!other.getId().equals(item.getId()) && linked.getId().equalsIgnoreCase(other.get(2)))
+                        return Result.fail(ErrorCode.VALIDATION_FAILED, "This medication is already on the prescription.");
+                }
+                item = item.with(2, linked.getId()).with(3, clean(replacement.dosage()))
+                        .with(4, clean(replacement.frequency())).with(5, String.valueOf(replacement.durationDays()))
+                        .with(6, String.valueOf(replacement.quantity())).with(7, clean(replacement.instructions()));
+            }
             int prescribed = intValue(item.get(6), 0);
             int already = intValue(item.get(8), 0);
             int quantity = quantityFor(request, item, prescribed - already);
-            if ("FREE_TEXT".equalsIgnoreCase(item.get(2)))
-                return Result.fail(ErrorCode.NOT_FOUND, "This free-text prescription has no linked medicine in inventory.");
             StoredRow medication = findMedication(item.get(2));
-            if (medication == null) return Result.fail(ErrorCode.NOT_FOUND, "A prescribed medication is no longer in the inventory.");
+            if (medication == null || !"true".equals(medication.get(6)))
+                return Result.fail(ErrorCode.NOT_FOUND, "A prescribed medication is no longer active in inventory.");
+            if (!selectedMedications.add(medication.getId()))
+                return Result.fail(ErrorCode.VALIDATION_FAILED, "A medication can be dispensed only once per prescription.");
             int stock = intValue(medication.get(3), 0);
             if (quantity <= 0 || quantity > prescribed - already)
                 return Result.fail(ErrorCode.VALIDATION_FAILED, "Requested quantity exceeds the remaining prescription quantity.");
             if (stock < quantity) return Result.fail(ErrorCode.INSUFFICIENT_STOCK, "Not enough stock for " + medication.get(1) + ". Available: " + stock + ".");
             medicationUpdates.add(medication.with(3, String.valueOf(stock - quantity)));
             itemUpdates.add(item.with(8, String.valueOf(already + quantity)));
+            charges.add(new DispensedCharge(item.getId(), medication.getId(), medication.get(1), quantity,
+                    Money.parse(medication.get(5))));
         }
 
         for (StoredRow item : prescribedItems) {
-            int dispensed = intValue(item.get(8), 0);
+            StoredRow effective = item;
             for (StoredRow changed : itemUpdates) {
-                if (changed.getId().equals(item.getId())) dispensed = intValue(changed.get(8), 0);
+                if (changed.getId().equals(item.getId())) effective = changed;
             }
-            if (dispensed < intValue(item.get(6), 0)) fullyDispensed = false;
+            if (intValue(effective.get(8), 0) < intValue(effective.get(6), 0)) fullyDispensed = false;
         }
         String status = fullyDispensed ? "DISPENSED" : "PARTIALLY_DISPENSED";
         StoredRow updatedPrescription = prescription.with(4, status);
@@ -176,6 +225,9 @@ public final class PharmacyServiceImpl implements PharmacyService {
             for (StoredRow value : medicationUpdates) medications.save(value);
             for (StoredRow value : itemUpdates) items.save(value);
             prescriptions.save(updatedPrescription);
+            if (billing != null) for (DispensedCharge charge : charges)
+                billing.recordDispense(prescription.get(2), prescription.getId(), charge.itemId(), charge.medicationId(),
+                        charge.name(), charge.quantity(), charge.price());
         });
         for (StoredRow medication : medicationUpdates) {
             if (intValue(medication.get(3), 0) <= intValue(medication.get(4), 0))
@@ -244,6 +296,13 @@ public final class PharmacyServiceImpl implements PharmacyService {
         return Result.ok(medicationView(updated));
     }
 
+    private record DispensedCharge(String itemId, String medicationId, String name, int quantity, Money price) {}
+
+    private static PrescriptionSummary summary(StoredRow row) {
+        return new PrescriptionSummary(row.getId(), row.get(1), row.get(2), row.get(3),
+                row.get(4), row.get(5), row.get(6));
+    }
+
     private List<StoredRow> requestedItems(DispenseRequest request, List<StoredRow> prescribedItems) {
         DispenseLine[] lines = request.lines();
         List<StoredRow> selected = new ArrayList<>();
@@ -263,6 +322,12 @@ public final class PharmacyServiceImpl implements PharmacyService {
             selected.add(match);
         }
         return selected;
+    }
+
+    private PrescriptionLine legacyReplacement(DispenseRequest request, String itemId) {
+        for (DispenseLine line : request.lines())
+            if (itemId.equals(line.prescriptionItemId())) return line.legacyReplacement();
+        return null;
     }
 
     private int quantityFor(DispenseRequest request, StoredRow selected, int defaultQuantity) {
@@ -287,6 +352,19 @@ public final class PharmacyServiceImpl implements PharmacyService {
         if (id == null || id.isBlank()) return null;
         Optional<Entity> value = medications.findById(id.trim());
         return value.isPresent() ? (StoredRow) value.get() : null;
+    }
+    private StoredRow resolveMedication(String identifier) {
+        if (identifier == null || identifier.isBlank()) return null;
+        StoredRow byId = findMedication(identifier);
+        if (byId != null) return byId;
+        StoredRow match = null;
+        for (Entity value : medications.findAll()) {
+            StoredRow row = (StoredRow) value;
+            if (!identifier.trim().equalsIgnoreCase(row.get(1))) continue;
+            if (match != null) return null;
+            match = row;
+        }
+        return match;
     }
     private StoredRow findPrescription(String id) {
         if (id == null || id.isBlank()) return null;

@@ -21,6 +21,9 @@ public final class AppointmentCodec implements RowCodec {
     }
     @Override public Entity fromRow(String[] row) {
         RowCodec.requireColumns(row, HEADER.size());
+        if (row[1].isBlank() || row[2].isBlank()) throw new IllegalArgumentException("Patient and doctor IDs are required.");
+        if (row[4].isBlank() || row[5].isBlank() || row[6].isBlank())
+            throw new IllegalArgumentException("Appointment date, start and end are required.");
         Appointment a = new Appointment();
         a.setId(RowCodec.text(row, 0)); a.setPatientId(RowCodec.text(row, 1)); a.setDoctorId(RowCodec.text(row, 2));
         a.setDepartmentId(RowCodec.text(row, 3));

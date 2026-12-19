@@ -1,0 +1,1860 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE log SYSTEM "logger.dtd">
+<log>
+<record>
+  <date>2026-12-18T22:06:45.425173800Z</date>
+  <millis>1797631605425</millis>
+  <nanos>173800</nanos>
+  <sequence>0</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>users: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.430770254Z</date>
+  <millis>1797631605430</millis>
+  <nanos>770254</nanos>
+  <sequence>1</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.431613704Z</date>
+  <millis>1797631605431</millis>
+  <nanos>613704</nanos>
+  <sequence>2</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.432429672Z</date>
+  <millis>1797631605432</millis>
+  <nanos>429672</nanos>
+  <sequence>3</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.433586820Z</date>
+  <millis>1797631605433</millis>
+  <nanos>586820</nanos>
+  <sequence>4</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>appointments: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.434818087Z</date>
+  <millis>1797631605434</millis>
+  <nanos>818087</nanos>
+  <sequence>5</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.438918037Z</date>
+  <millis>1797631605438</millis>
+  <nanos>918037</nanos>
+  <sequence>6</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>consultations: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.439374813Z</date>
+  <millis>1797631605439</millis>
+  <nanos>374813</nanos>
+  <sequence>7</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>tests: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.440975742Z</date>
+  <millis>1797631605440</millis>
+  <nanos>975742</nanos>
+  <sequence>8</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>medications: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.441466862Z</date>
+  <millis>1797631605441</millis>
+  <nanos>466862</nanos>
+  <sequence>9</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescriptions: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.441873534Z</date>
+  <millis>1797631605441</millis>
+  <nanos>873534</nanos>
+  <sequence>10</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescription items: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.443428477Z</date>
+  <millis>1797631605443</millis>
+  <nanos>428477</nanos>
+  <sequence>11</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoices: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.444012511Z</date>
+  <millis>1797631605444</millis>
+  <nanos>12511</nanos>
+  <sequence>12</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoice items: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:06:45.444393985Z</date>
+  <millis>1797631605444</millis>
+  <nanos>393985</nanos>
+  <sequence>13</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>payments: loaded 0 rows from EMPTY</message>
+</record>
+</log>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE log SYSTEM "logger.dtd">
+<log>
+<record>
+  <date>2026-12-18T22:11:27.484517533Z</date>
+  <millis>1797631887484</millis>
+  <nanos>517533</nanos>
+  <sequence>0</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>users: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.493604656Z</date>
+  <millis>1797631887493</millis>
+  <nanos>604656</nanos>
+  <sequence>1</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.494621330Z</date>
+  <millis>1797631887494</millis>
+  <nanos>621330</nanos>
+  <sequence>2</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.495347811Z</date>
+  <millis>1797631887495</millis>
+  <nanos>347811</nanos>
+  <sequence>3</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.496574660Z</date>
+  <millis>1797631887496</millis>
+  <nanos>574660</nanos>
+  <sequence>4</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>appointments: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.498011211Z</date>
+  <millis>1797631887498</millis>
+  <nanos>11211</nanos>
+  <sequence>5</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.500611081Z</date>
+  <millis>1797631887500</millis>
+  <nanos>611081</nanos>
+  <sequence>6</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>consultations: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.501115065Z</date>
+  <millis>1797631887501</millis>
+  <nanos>115065</nanos>
+  <sequence>7</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>tests: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.502384433Z</date>
+  <millis>1797631887502</millis>
+  <nanos>384433</nanos>
+  <sequence>8</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>medications: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.502764656Z</date>
+  <millis>1797631887502</millis>
+  <nanos>764656</nanos>
+  <sequence>9</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescriptions: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.503133757Z</date>
+  <millis>1797631887503</millis>
+  <nanos>133757</nanos>
+  <sequence>10</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescription items: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.504294501Z</date>
+  <millis>1797631887504</millis>
+  <nanos>294501</nanos>
+  <sequence>11</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoices: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.504685835Z</date>
+  <millis>1797631887504</millis>
+  <nanos>685835</nanos>
+  <sequence>12</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoice items: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-18T22:11:27.504973483Z</date>
+  <millis>1797631887504</millis>
+  <nanos>973483</nanos>
+  <sequence>13</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>payments: loaded 0 rows from EMPTY</message>
+</record>
+</log>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE log SYSTEM "logger.dtd">
+<log>
+<record>
+  <date>2026-12-19T00:13:08.828374222Z</date>
+  <millis>1797639188828</millis>
+  <nanos>374222</nanos>
+  <sequence>0</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>users: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.840109432Z</date>
+  <millis>1797639188840</millis>
+  <nanos>109432</nanos>
+  <sequence>1</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.841070743Z</date>
+  <millis>1797639188841</millis>
+  <nanos>70743</nanos>
+  <sequence>2</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.841873967Z</date>
+  <millis>1797639188841</millis>
+  <nanos>873967</nanos>
+  <sequence>3</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.843083863Z</date>
+  <millis>1797639188843</millis>
+  <nanos>83863</nanos>
+  <sequence>4</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>appointments: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.844064019Z</date>
+  <millis>1797639188844</millis>
+  <nanos>64019</nanos>
+  <sequence>5</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.846812226Z</date>
+  <millis>1797639188846</millis>
+  <nanos>812226</nanos>
+  <sequence>6</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>consultations: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.847268842Z</date>
+  <millis>1797639188847</millis>
+  <nanos>268842</nanos>
+  <sequence>7</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>tests: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.848827842Z</date>
+  <millis>1797639188848</millis>
+  <nanos>827842</nanos>
+  <sequence>8</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>medications: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.849397749Z</date>
+  <millis>1797639188849</millis>
+  <nanos>397749</nanos>
+  <sequence>9</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescriptions: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.849807977Z</date>
+  <millis>1797639188849</millis>
+  <nanos>807977</nanos>
+  <sequence>10</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescription items: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.851130264Z</date>
+  <millis>1797639188851</millis>
+  <nanos>130264</nanos>
+  <sequence>11</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoices: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.852107084Z</date>
+  <millis>1797639188852</millis>
+  <nanos>107084</nanos>
+  <sequence>12</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoice items: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:13:08.852626236Z</date>
+  <millis>1797639188852</millis>
+  <nanos>626236</nanos>
+  <sequence>13</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>payments: loaded 0 rows from EMPTY</message>
+</record>
+</log>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE log SYSTEM "logger.dtd">
+<log>
+<record>
+  <date>2026-12-19T00:48:25.977979770Z</date>
+  <millis>1797641305977</millis>
+  <nanos>979770</nanos>
+  <sequence>0</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>users: loaded 5 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:25.994370095Z</date>
+  <millis>1797641305994</millis>
+  <nanos>370095</nanos>
+  <sequence>1</sequence>
+  <logger>careflow.Store</logger>
+  <level>WARNING</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: skipped records. record 3: Phone must contain 10 to 12 digits (no landline, please!).; record 4: Patient name may contain only letters and spaces. (repair the CSV before saving).</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.008723524Z</date>
+  <millis>1797641306008</millis>
+  <nanos>723524</nanos>
+  <sequence>2</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.010081868Z</date>
+  <millis>1797641306010</millis>
+  <nanos>81868</nanos>
+  <sequence>3</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.012487896Z</date>
+  <millis>1797641306012</millis>
+  <nanos>487896</nanos>
+  <sequence>4</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>appointments: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.015369073Z</date>
+  <millis>1797641306015</millis>
+  <nanos>369073</nanos>
+  <sequence>5</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.018190679Z</date>
+  <millis>1797641306018</millis>
+  <nanos>190679</nanos>
+  <sequence>6</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>consultations: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.018558999Z</date>
+  <millis>1797641306018</millis>
+  <nanos>558999</nanos>
+  <sequence>7</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>tests: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.019645134Z</date>
+  <millis>1797641306019</millis>
+  <nanos>645134</nanos>
+  <sequence>8</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>medications: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.020145140Z</date>
+  <millis>1797641306020</millis>
+  <nanos>145140</nanos>
+  <sequence>9</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescriptions: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.020606805Z</date>
+  <millis>1797641306020</millis>
+  <nanos>606805</nanos>
+  <sequence>10</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescription items: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.021475923Z</date>
+  <millis>1797641306021</millis>
+  <nanos>475923</nanos>
+  <sequence>11</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoices: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.021844915Z</date>
+  <millis>1797641306021</millis>
+  <nanos>844915</nanos>
+  <sequence>12</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoice items: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.022213014Z</date>
+  <millis>1797641306022</millis>
+  <nanos>213014</nanos>
+  <sequence>13</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>payments: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.023660576Z</date>
+  <millis>1797641306023</millis>
+  <nanos>660576</nanos>
+  <sequence>14</sequence>
+  <logger>careflow.Store</logger>
+  <level>WARNING</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: skipped records. record 3: Phone must contain 10 to 12 digits (no landline, please!).; record 4: Patient name may contain only letters and spaces. (repair the CSV before saving).</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.025403772Z</date>
+  <millis>1797641306025</millis>
+  <nanos>403772</nanos>
+  <sequence>15</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.026761405Z</date>
+  <millis>1797641306026</millis>
+  <nanos>761405</nanos>
+  <sequence>16</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:48:26.028130410Z</date>
+  <millis>1797641306028</millis>
+  <nanos>130410</nanos>
+  <sequence>17</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 1 rows from PRIMARY</message>
+</record>
+</log>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE log SYSTEM "logger.dtd">
+<log>
+<record>
+  <date>2026-12-19T00:54:03.494888298Z</date>
+  <millis>1797641643494</millis>
+  <nanos>888298</nanos>
+  <sequence>0</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>users: loaded 5 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.516119407Z</date>
+  <millis>1797641643516</millis>
+  <nanos>119407</nanos>
+  <sequence>1</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.537696165Z</date>
+  <millis>1797641643537</millis>
+  <nanos>696165</nanos>
+  <sequence>2</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.540102184Z</date>
+  <millis>1797641643540</millis>
+  <nanos>102184</nanos>
+  <sequence>3</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.545328078Z</date>
+  <millis>1797641643545</millis>
+  <nanos>328078</nanos>
+  <sequence>4</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>appointments: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.550345782Z</date>
+  <millis>1797641643550</millis>
+  <nanos>345782</nanos>
+  <sequence>5</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.556551522Z</date>
+  <millis>1797641643556</millis>
+  <nanos>551522</nanos>
+  <sequence>6</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>consultations: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.557387328Z</date>
+  <millis>1797641643557</millis>
+  <nanos>387328</nanos>
+  <sequence>7</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>tests: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.559047971Z</date>
+  <millis>1797641643559</millis>
+  <nanos>47971</nanos>
+  <sequence>8</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>medications: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.559867917Z</date>
+  <millis>1797641643559</millis>
+  <nanos>867917</nanos>
+  <sequence>9</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescriptions: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.560694096Z</date>
+  <millis>1797641643560</millis>
+  <nanos>694096</nanos>
+  <sequence>10</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescription items: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.562824248Z</date>
+  <millis>1797641643562</millis>
+  <nanos>824248</nanos>
+  <sequence>11</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoices: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.564206388Z</date>
+  <millis>1797641643564</millis>
+  <nanos>206388</nanos>
+  <sequence>12</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoice items: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.565860819Z</date>
+  <millis>1797641643565</millis>
+  <nanos>860819</nanos>
+  <sequence>13</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>payments: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.567964251Z</date>
+  <millis>1797641643567</millis>
+  <nanos>964251</nanos>
+  <sequence>14</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.570089694Z</date>
+  <millis>1797641643570</millis>
+  <nanos>89694</nanos>
+  <sequence>15</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.571922609Z</date>
+  <millis>1797641643571</millis>
+  <nanos>922609</nanos>
+  <sequence>16</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:54:03.573901708Z</date>
+  <millis>1797641643573</millis>
+  <nanos>901708</nanos>
+  <sequence>17</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T00:59:44.642966622Z</date>
+  <millis>1797641984642</millis>
+  <nanos>966622</nanos>
+  <sequence>18</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>38</thread>
+  <message>appointments: loaded 2 rows from PRIMARY</message>
+</record>
+</log>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE log SYSTEM "logger.dtd">
+<log>
+<record>
+  <date>2026-12-19T01:05:39.576581658Z</date>
+  <millis>1797642339576</millis>
+  <nanos>581658</nanos>
+  <sequence>0</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>users: loaded 5 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.598636474Z</date>
+  <millis>1797642339598</millis>
+  <nanos>636474</nanos>
+  <sequence>1</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.622799868Z</date>
+  <millis>1797642339622</millis>
+  <nanos>799868</nanos>
+  <sequence>2</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.624933412Z</date>
+  <millis>1797642339624</millis>
+  <nanos>933412</nanos>
+  <sequence>3</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.629591712Z</date>
+  <millis>1797642339629</millis>
+  <nanos>591712</nanos>
+  <sequence>4</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>appointments: loaded 4 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.634577305Z</date>
+  <millis>1797642339634</millis>
+  <nanos>577305</nanos>
+  <sequence>5</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.639276953Z</date>
+  <millis>1797642339639</millis>
+  <nanos>276953</nanos>
+  <sequence>6</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>consultations: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.639929895Z</date>
+  <millis>1797642339639</millis>
+  <nanos>929895</nanos>
+  <sequence>7</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>tests: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.641170377Z</date>
+  <millis>1797642339641</millis>
+  <nanos>170377</nanos>
+  <sequence>8</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>medications: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.641884815Z</date>
+  <millis>1797642339641</millis>
+  <nanos>884815</nanos>
+  <sequence>9</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescriptions: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.642591928Z</date>
+  <millis>1797642339642</millis>
+  <nanos>591928</nanos>
+  <sequence>10</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescription items: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.644536028Z</date>
+  <millis>1797642339644</millis>
+  <nanos>536028</nanos>
+  <sequence>11</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoices: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.645270172Z</date>
+  <millis>1797642339645</millis>
+  <nanos>270172</nanos>
+  <sequence>12</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoice items: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.646286715Z</date>
+  <millis>1797642339646</millis>
+  <nanos>286715</nanos>
+  <sequence>13</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>payments: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.647993150Z</date>
+  <millis>1797642339647</millis>
+  <nanos>993150</nanos>
+  <sequence>14</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.649499038Z</date>
+  <millis>1797642339649</millis>
+  <nanos>499038</nanos>
+  <sequence>15</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.650834589Z</date>
+  <millis>1797642339650</millis>
+  <nanos>834589</nanos>
+  <sequence>16</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:05:39.652354043Z</date>
+  <millis>1797642339652</millis>
+  <nanos>354043</nanos>
+  <sequence>17</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 1 rows from PRIMARY</message>
+</record>
+</log>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE log SYSTEM "logger.dtd">
+<log>
+<record>
+  <date>2026-12-19T01:18:20.431897019Z</date>
+  <millis>1797643100431</millis>
+  <nanos>897019</nanos>
+  <sequence>0</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>users: loaded 5 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.447531947Z</date>
+  <millis>1797643100447</millis>
+  <nanos>531947</nanos>
+  <sequence>1</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.466118499Z</date>
+  <millis>1797643100466</millis>
+  <nanos>118499</nanos>
+  <sequence>2</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.467579274Z</date>
+  <millis>1797643100467</millis>
+  <nanos>579274</nanos>
+  <sequence>3</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.470885593Z</date>
+  <millis>1797643100470</millis>
+  <nanos>885593</nanos>
+  <sequence>4</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>appointments: loaded 5 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.474567516Z</date>
+  <millis>1797643100474</millis>
+  <nanos>567516</nanos>
+  <sequence>5</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.479993973Z</date>
+  <millis>1797643100479</millis>
+  <nanos>993973</nanos>
+  <sequence>6</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>consultations: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.480779464Z</date>
+  <millis>1797643100480</millis>
+  <nanos>779464</nanos>
+  <sequence>7</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>tests: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.482350785Z</date>
+  <millis>1797643100482</millis>
+  <nanos>350785</nanos>
+  <sequence>8</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>medications: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.483194184Z</date>
+  <millis>1797643100483</millis>
+  <nanos>194184</nanos>
+  <sequence>9</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescriptions: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.483882653Z</date>
+  <millis>1797643100483</millis>
+  <nanos>882653</nanos>
+  <sequence>10</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescription items: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.485892565Z</date>
+  <millis>1797643100485</millis>
+  <nanos>892565</nanos>
+  <sequence>11</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoices: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.486837925Z</date>
+  <millis>1797643100486</millis>
+  <nanos>837925</nanos>
+  <sequence>12</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoice items: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.487837777Z</date>
+  <millis>1797643100487</millis>
+  <nanos>837777</nanos>
+  <sequence>13</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>payments: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.489409409Z</date>
+  <millis>1797643100489</millis>
+  <nanos>409409</nanos>
+  <sequence>14</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.490612410Z</date>
+  <millis>1797643100490</millis>
+  <nanos>612410</nanos>
+  <sequence>15</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.491892777Z</date>
+  <millis>1797643100491</millis>
+  <nanos>892777</nanos>
+  <sequence>16</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:18:20.493341619Z</date>
+  <millis>1797643100493</millis>
+  <nanos>341619</nanos>
+  <sequence>17</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 1 rows from PRIMARY</message>
+</record>
+</log>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE log SYSTEM "logger.dtd">
+<log>
+<record>
+  <date>2026-12-19T01:28:03.775471280Z</date>
+  <millis>1797643683775</millis>
+  <nanos>471280</nanos>
+  <sequence>0</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>users: loaded 5 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.791585946Z</date>
+  <millis>1797643683791</millis>
+  <nanos>585946</nanos>
+  <sequence>1</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.811174344Z</date>
+  <millis>1797643683811</millis>
+  <nanos>174344</nanos>
+  <sequence>2</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.812677709Z</date>
+  <millis>1797643683812</millis>
+  <nanos>677709</nanos>
+  <sequence>3</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.816496487Z</date>
+  <millis>1797643683816</millis>
+  <nanos>496487</nanos>
+  <sequence>4</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>appointments: loaded 5 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.820405194Z</date>
+  <millis>1797643683820</millis>
+  <nanos>405194</nanos>
+  <sequence>5</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.825383233Z</date>
+  <millis>1797643683825</millis>
+  <nanos>383233</nanos>
+  <sequence>6</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>consultations: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.826017440Z</date>
+  <millis>1797643683826</millis>
+  <nanos>17440</nanos>
+  <sequence>7</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>tests: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.827413273Z</date>
+  <millis>1797643683827</millis>
+  <nanos>413273</nanos>
+  <sequence>8</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>medications: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.828464682Z</date>
+  <millis>1797643683828</millis>
+  <nanos>464682</nanos>
+  <sequence>9</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescriptions: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.829212962Z</date>
+  <millis>1797643683829</millis>
+  <nanos>212962</nanos>
+  <sequence>10</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescription items: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.830890512Z</date>
+  <millis>1797643683830</millis>
+  <nanos>890512</nanos>
+  <sequence>11</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoices: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.831727820Z</date>
+  <millis>1797643683831</millis>
+  <nanos>727820</nanos>
+  <sequence>12</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoice items: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.833038894Z</date>
+  <millis>1797643683833</millis>
+  <nanos>38894</nanos>
+  <sequence>13</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>payments: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.834849934Z</date>
+  <millis>1797643683834</millis>
+  <nanos>849934</nanos>
+  <sequence>14</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.836146592Z</date>
+  <millis>1797643683836</millis>
+  <nanos>146592</nanos>
+  <sequence>15</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.837389729Z</date>
+  <millis>1797643683837</millis>
+  <nanos>389729</nanos>
+  <sequence>16</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:28:03.838911487Z</date>
+  <millis>1797643683838</millis>
+  <nanos>911487</nanos>
+  <sequence>17</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 3 rows from PRIMARY</message>
+</record>
+</log>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE log SYSTEM "logger.dtd">
+<log>
+<record>
+  <date>2026-12-19T01:49:56.673115481Z</date>
+  <millis>1797644996673</millis>
+  <nanos>115481</nanos>
+  <sequence>0</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>users: loaded 5 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.687150566Z</date>
+  <millis>1797644996687</millis>
+  <nanos>150566</nanos>
+  <sequence>1</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.706424957Z</date>
+  <millis>1797644996706</millis>
+  <nanos>424957</nanos>
+  <sequence>2</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.708100843Z</date>
+  <millis>1797644996708</millis>
+  <nanos>100843</nanos>
+  <sequence>3</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.711933415Z</date>
+  <millis>1797644996711</millis>
+  <nanos>933415</nanos>
+  <sequence>4</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>appointments: loaded 5 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.715897764Z</date>
+  <millis>1797644996715</millis>
+  <nanos>897764</nanos>
+  <sequence>5</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.720502662Z</date>
+  <millis>1797644996720</millis>
+  <nanos>502662</nanos>
+  <sequence>6</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>consultations: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.721105790Z</date>
+  <millis>1797644996721</millis>
+  <nanos>105790</nanos>
+  <sequence>7</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>tests: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.722585179Z</date>
+  <millis>1797644996722</millis>
+  <nanos>585179</nanos>
+  <sequence>8</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>medications: loaded 1 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.723627710Z</date>
+  <millis>1797644996723</millis>
+  <nanos>627710</nanos>
+  <sequence>9</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescriptions: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.724343760Z</date>
+  <millis>1797644996724</millis>
+  <nanos>343760</nanos>
+  <sequence>10</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>prescription items: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.726664513Z</date>
+  <millis>1797644996726</millis>
+  <nanos>664513</nanos>
+  <sequence>11</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoices: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.727628056Z</date>
+  <millis>1797644996727</millis>
+  <nanos>628056</nanos>
+  <sequence>12</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>invoice items: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.728986959Z</date>
+  <millis>1797644996728</millis>
+  <nanos>986959</nanos>
+  <sequence>13</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>payments: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.729918953Z</date>
+  <millis>1797644996729</millis>
+  <nanos>918953</nanos>
+  <sequence>14</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>medication charges: loaded 0 rows from EMPTY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.731667676Z</date>
+  <millis>1797644996731</millis>
+  <nanos>667676</nanos>
+  <sequence>15</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>patients: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.733484466Z</date>
+  <millis>1797644996733</millis>
+  <nanos>484466</nanos>
+  <sequence>16</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>doctors: loaded 2 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.734883704Z</date>
+  <millis>1797644996734</millis>
+  <nanos>883704</nanos>
+  <sequence>17</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>departments: loaded 3 rows from PRIMARY</message>
+</record>
+<record>
+  <date>2026-12-19T01:49:56.736722836Z</date>
+  <millis>1797644996736</millis>
+  <nanos>722836</nanos>
+  <sequence>18</sequence>
+  <logger>careflow.Store</logger>
+  <level>FINE</level>
+  <class>data.Store</class>
+  <method>adopt</method>
+  <thread>3</thread>
+  <message>queue: loaded 3 rows from PRIMARY</message>
+</record>
+</log>

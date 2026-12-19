@@ -74,7 +74,7 @@ public class VisitWorkflowFacade {
                             ? ((ConsultationRecord) savedConsult.getValue()).id() : appointmentId;
                     String prescriptionId = null;
                     if (prescription != null) {
-                        Result savedRx = pharmacyService.createPrescription(toDraft(prescription));
+                        Result savedRx = pharmacyService.createPrescription(toDraft(prescription, consultationId));
                         if (savedRx.isFailure()) throw new WorkflowAbortException(savedRx);
                         if (savedRx.getValue() instanceof PrescriptionReceipt)
                             prescriptionId = ((PrescriptionReceipt) savedRx.getValue()).id();
@@ -128,10 +128,20 @@ public class VisitWorkflowFacade {
         return new ConsultationDraft(consultation.getAppointmentId(), null, vitals, consultation.getDiagnosis(), consultation.getNotes());
     }
 
-    private static PrescriptionDraft toDraft(Prescription prescription) {
-        return new PrescriptionDraft(prescription.getAppointmentId(), new PrescriptionLine[]{
-                new PrescriptionLine("FREE_TEXT", "As written", "As directed", 1, 1, prescription.getPrescriptionText())
-        });
+    private static PrescriptionDraft toDraft(Prescription prescription, String consultationId) {
+        Prescription.Item[] items = prescription.getItems();
+        if (items.length == 0) {
+            return new PrescriptionDraft(consultationId, new PrescriptionLine[]{
+                    new PrescriptionLine("FREE_TEXT", "As written", "As directed", 1, 1, prescription.getPrescriptionText())
+            });
+        }
+        PrescriptionLine[] lines = new PrescriptionLine[items.length];
+        for (int i = 0; i < items.length; i++) {
+            Prescription.Item item = items[i];
+            lines[i] = new PrescriptionLine(item.medicationId(), item.dosage(), item.frequency(),
+                    item.durationDays(), item.quantity(), item.instructions());
+        }
+        return new PrescriptionDraft(consultationId, lines);
     }
 
     private static int parseInteger(String value) {

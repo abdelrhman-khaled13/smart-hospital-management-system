@@ -82,6 +82,7 @@ public final class AppContext {
     private final Store invoiceStore;
     private final Store invoiceItemStore;
     private final Store paymentStore;
+    private final Store medicationChargeStore;
     private final UnitOfWork unitOfWork;
     private final IdGenerator ids;
     private final SecuredPatientService patientService;
@@ -114,16 +115,47 @@ public final class AppContext {
         invoiceStore = store("invoices", "invoices.csv", BillingServiceImpl.INVOICE_CODEC);
         invoiceItemStore = store("invoice items", "invoice-items.csv", BillingServiceImpl.ITEM_CODEC);
         paymentStore = store("payments", "payments.csv", BillingServiceImpl.PAYMENT_CODEC);
+        medicationChargeStore = store("medication charges", "medication-charges.csv",
+                service.impl.MedicationChargeLedger.CODEC);
+        patientStore.setUniqueKeyExtractor(e -> ((domain.people.Patient) e).getPhone(), "phone");
+        doctorStore.setUniqueKeyExtractor(e -> ((domain.people.Doctor) e).getPhone(), "phone");
+        departmentStore.setUniqueKeyExtractor(e -> ((domain.scheduling.Department) e).getName(), "department name");
+        queueStore.setUniqueKeyExtractor(e -> ((domain.scheduling.QueueEntry) e).getAppointmentId(), "appointment ID");
         unitOfWork = new UnitOfWork(userStore, patientStore, doctorStore, departmentStore, appointmentStore, queueStore,
                 consultationStore, testStore, medicationStore, prescriptionStore, prescriptionItemStore,
-                invoiceStore, invoiceItemStore, paymentStore);
+                invoiceStore, invoiceItemStore, paymentStore, medicationChargeStore);
         UserAccountRepository userAccounts = new UserAccountRepositoryImpl(userStore, unitOfWork);
         authService = new AuthService(authorizationGuard, userAccounts);
-        ids.sync("PAT", patientStore.count()); ids.sync("DOC", doctorStore.count());
-        ids.sync("DEP", departmentStore.count()); ids.sync("APT", appointmentStore.count());
-        ids.sync("CON", consultationStore.count()); ids.sync("TST", testStore.count()); ids.sync("MED", medicationStore.count());
-        ids.sync("RX", prescriptionStore.count()); ids.sync("RXI", prescriptionItemStore.count());
-        ids.sync("INV", invoiceStore.count()); ids.sync("ITM", invoiceItemStore.count()); ids.sync("PAY", paymentStore.count());
+        syncMaxId(ids, patientStore, "PAT");
+        syncMaxId(ids, doctorStore, "DOC");
+        syncMaxId(ids, departmentStore, "DEP");
+        syncMaxId(ids, appointmentStore, "APT");
+        syncMaxId(ids, queueStore, "Q");
+        syncMaxId(ids, consultationStore, "CON");
+        syncMaxId(ids, testStore, "TST");
+        syncMaxId(ids, medicationStore, "MED");
+        syncMaxId(ids, prescriptionStore, "RX");
+        syncMaxId(ids, prescriptionItemStore, "RXI");
+        syncMaxId(ids, invoiceStore, "INV");
+        syncMaxId(ids, invoiceItemStore, "ITM");
+        syncMaxId(ids, paymentStore, "PAY");
+        syncMaxId(ids, medicationChargeStore, "CHG");
+
+        watchStore(patientStore, "PAT");
+        watchStore(doctorStore, "DOC");
+        watchStore(departmentStore, "DEP");
+        watchStore(appointmentStore, "APT");
+        watchStore(queueStore, "Q");
+        watchStore(consultationStore, "CON");
+        watchStore(testStore, "TST");
+        watchStore(medicationStore, "MED");
+        watchStore(prescriptionStore, "RX");
+        watchStore(prescriptionItemStore, "RXI");
+        watchStore(invoiceStore, "INV");
+        watchStore(invoiceItemStore, "ITM");
+        watchStore(paymentStore, "PAY");
+        watchStore(medicationChargeStore, "CHG");
+        watchStore(userStore, null);
         PatientServiceImpl patients = new PatientServiceImpl(patientStore, unitOfWork, eventBus, ids);
         DoctorServiceImpl doctors = new DoctorServiceImpl(doctorStore, departmentStore, unitOfWork, ids);
         AppointmentServiceImpl appointments = new AppointmentServiceImpl(appointmentStore, patientStore, doctorStore,
@@ -131,14 +163,16 @@ public final class AppContext {
         QueueServiceImpl queue = new QueueServiceImpl(queueStore, appointmentStore, appointments, unitOfWork,
                 eventBus, ids, new PriorityFifoPolicy());
         ConsultationServiceImpl consultations = new ConsultationServiceImpl(consultationStore, testStore, appointmentStore, unitOfWork, ids);
-        PharmacyServiceImpl pharmacy = new PharmacyServiceImpl(medicationStore, prescriptionStore, prescriptionItemStore,
-                consultationStore, appointmentStore, unitOfWork, eventBus, ids);
+        service.impl.MedicationChargeLedger chargeLedger = new service.impl.MedicationChargeLedger(
+                medicationChargeStore, prescriptionStore, prescriptionItemStore, medicationStore, ids);
         BillingServiceImpl billing = new BillingServiceImpl(invoiceStore, invoiceItemStore, paymentStore,
-                appointmentStore, doctorStore, unitOfWork, eventBus, ids);
+                appointmentStore, doctorStore, chargeLedger, unitOfWork, eventBus, ids);
+        PharmacyServiceImpl pharmacy = new PharmacyServiceImpl(medicationStore, prescriptionStore, prescriptionItemStore,
+                consultationStore, appointmentStore, unitOfWork, eventBus, ids, billing);
         ReportServiceImpl reports = new ReportServiceImpl(patientStore, appointmentStore, invoiceStore, medicationStore,
                 prescriptionStore, doctorStore, departmentStore);
         DashboardServiceImpl dashboard = new DashboardServiceImpl(patientStore, doctorStore, departmentStore,
-                appointmentStore, queueStore, activityLog, paymentStore, medicationStore);
+                appointmentStore, queueStore, activityLog, paymentStore, medicationStore, userStore);
         patientService = new SecuredPatientService(patients, authorizationGuard);
         doctorService = new SecuredDoctorService(doctors, authorizationGuard);
         appointmentService = new SecuredAppointmentService(appointments, authorizationGuard);
@@ -156,6 +190,30 @@ public final class AppContext {
         if (!bootstrap.isSuccess()) throw new IllegalStateException(bootstrap.getMessage());
     }
 
+    private void watchStore(Store store, String prefix) {
+        store.setOnReload(() -> {
+            if (prefix != null) syncMaxId(ids, store, prefix);
+            String warning = store.getLoadWarning();
+            if (warning != null) javax.swing.SwingUtilities.invokeLater(() ->
+                    UI.component.StorageNotifications.show(null, store, warning));
+        });
+    }
+
+    private static void syncMaxId(IdGenerator ids, Store store, String prefix) {
+        String marker = prefix + "-";
+        int max = 0;
+        for (data.Entity entity : store.findAll()) {
+            String id = entity.getId();
+            if (id == null || !id.startsWith(marker)) continue;
+            try {
+                max = Math.max(max, Integer.parseInt(id.substring(marker.length())));
+            } catch (NumberFormatException ignored) {
+                // Custom IDs do not participate in numeric allocation.
+            }
+        }
+        ids.sync(prefix, max);
+    }
+
     public void configureNavigator(Navigator navigator) {
         if (navigator == null) throw new IllegalArgumentException("Navigator is required");
         navigator.setVisibleWhen("overview", () -> authorizationGuard.allows(security.Permission.DASHBOARD_VIEW));
@@ -170,12 +228,11 @@ public final class AppContext {
         navigator.setVisibleWhen("billing", () -> authorizationGuard.allows(security.Permission.INVOICE_VIEW));
         navigator.setVisibleWhen("reports", () -> authorizationGuard.allows(security.Permission.BILLING_REPORT_VIEW));
         final ConsultationPresenter[] consultationPresenter = new ConsultationPresenter[1];
-        final String[] pendingAppointmentId = new String[1];
-        final String[] pendingPatientName = new String[1];
-        final String[] pendingPatientDetails = new String[1];
+        record PendingVisit(String appointmentId, String patientId, String name, String details, String allergies) {}
+        final PendingVisit[] pendingVisit = new PendingVisit[1];
         navigator.replaceFactory("overview", () -> {
             DashboardPanel panel = new DashboardPanel();
-            DashboardPresenter presenter = new DashboardPresenter(panel, dashboardService);
+            DashboardPresenter presenter = new DashboardPresenter(panel, dashboardService, eventBus);
             panel.setPresenter(presenter); presenter.load(); return panel;
         });
         navigator.replaceFactory("patients", () -> {
@@ -185,42 +242,48 @@ public final class AppContext {
         });
         navigator.replaceFactory("appointments", () -> {
             AppointmentsPanel panel = new AppointmentsPanel();
-            AppointmentsPresenter presenter = new AppointmentsPresenter(panel, appointmentService);
+            AppointmentsPresenter presenter = new AppointmentsPresenter(panel, appointmentService, queueService);
             panel.setPresenter(presenter); presenter.load(); return panel;
         });
         navigator.replaceFactory("queue", () -> {
             QueuePanel panel = new QueuePanel();
-            QueuePresenter presenter = new QueuePresenter(panel, queueService);
+            QueuePresenter presenter = new QueuePresenter(panel, queueService, eventBus);
             presenter.setOnConsultationRequested(appointmentId -> {
                 try {
-                    Result appointmentResult = appointmentService.getById(appointmentId);
-                    if (!appointmentResult.isSuccess()) {
-                        panel.showError(appointmentResult.getMessage());
+                    String patientId = presenter.patientIdForAppointment(appointmentId);
+                    if (patientId == null || patientId.isBlank()) {
+                        panel.showError("The patient was not found in the active queue.");
                         return;
                     }
-                    Appointment appointment = (Appointment) appointmentResult.getData();
-                    Result patientResult = patientService.getById(appointment.getPatientId());
-                    if (!patientResult.isSuccess()) {
-                        panel.showError(patientResult.getMessage());
-                        return;
+                    String patientName = patientId;
+                    String details = patientId;
+                    String allergies = "Unavailable";
+                    try {
+                        Result patientResult = patientService.getById(patientId);
+                        if (patientResult.isSuccess()) {
+                            Patient patient = (Patient) patientResult.getData();
+                            patientName = patient.getName();
+                            details = patient.getId() + " · " + patient.getPhone();
+                            allergies = patient.getAllergies();
+                        }
+                    } catch (RuntimeException unavailable) {
+                        // The queue already supplies the patient ID for the visit.
                     }
-                    Patient patient = (Patient) patientResult.getData();
-                    String details = patient.getId() + " · " + patient.getPhone();
+                    PendingVisit visit = new PendingVisit(appointmentId, patientId, patientName, details, allergies);
                     if (consultationPresenter[0] == null) {
-                        pendingAppointmentId[0] = appointmentId;
-                        pendingPatientName[0] = patient.getName();
-                        pendingPatientDetails[0] = details;
+                        pendingVisit[0] = visit;
                     } else {
-                        consultationPresenter[0].loadVisit(
-                                appointmentId, patient.getName(), details, "", "");
+                        consultationPresenter[0].loadPatientVisit(visit.appointmentId(), visit.patientId(),
+                                visit.name(), visit.details(), visit.allergies());
                     }
-                    navigator.navigateTo("consultation");
+                    if (!navigator.navigateTo("consultation"))
+                        panel.showError("Consultation screen is unavailable for this session.");
                 } catch (RuntimeException exception) {
                     panel.showError(exception.getMessage() == null
                             ? "Could not load consultation details." : exception.getMessage());
                 }
             });
-            panel.setPresenter(presenter); presenter.load(); return panel;
+            panel.setPresenter(presenter); return panel;
         });
         navigator.replaceFactory("doctors", () -> {
             DoctorsPanel panel = new DoctorsPanel();
@@ -234,11 +297,12 @@ public final class AppContext {
         });
         navigator.replaceFactory("consultation", () -> {
             ConsultationPanel panel = new ConsultationPanel();
-            ConsultationPresenter presenter = new ConsultationPresenter(panel, consultationService);
+            ConsultationPresenter presenter = new ConsultationPresenter(panel, consultationService, () -> pharmacyService.searchMedications(""));
             consultationPresenter[0] = presenter;
-            if (pendingAppointmentId[0] != null) {
-                presenter.loadVisit(pendingAppointmentId[0], pendingPatientName[0], pendingPatientDetails[0], "", "");
-                pendingAppointmentId[0] = null; pendingPatientName[0] = null; pendingPatientDetails[0] = null;
+            if (pendingVisit[0] != null) {
+                PendingVisit visit = pendingVisit[0];
+                presenter.loadPatientVisit(visit.appointmentId(), visit.patientId(), visit.name(), visit.details(), visit.allergies());
+                pendingVisit[0] = null;
             } else {
                 presenter.loadVisit(null, "No patient selected", "Start from the Patient Queue.", "", "");
             }
@@ -262,7 +326,8 @@ public final class AppContext {
     }
 
     private static Store store(String name, String file, data.codecs.RowCodec codec) {
-        return new Store(name, file, codec);
+        java.nio.file.Path directory = data.DataDirectory.resolve();
+        return new Store(name, directory.resolve(file), directory.resolve("backup").resolve(file + ".bak"), codec);
     }
 
     public EventBus eventBus() { return eventBus; }
@@ -279,6 +344,12 @@ public final class AppContext {
     public SecuredPharmacyService pharmacyService() { return pharmacyService; }
     public SecuredBillingService billingService() { return billingService; }
     public SecuredReportService reportService() { return reportService; }
+
+    public java.util.List<Store> storesNeedingRepair() {
+        Store[] stores = {userStore, patientStore, doctorStore, departmentStore, appointmentStore, queueStore, consultationStore,
+                testStore, medicationStore, prescriptionStore, prescriptionItemStore, invoiceStore, invoiceItemStore, paymentStore, medicationChargeStore};
+        return java.util.Arrays.stream(stores).filter(Store::needsRepair).toList();
+    }
 
     public String[] storageWarnings() {
         Store[] stores = {userStore, patientStore, doctorStore, departmentStore, appointmentStore, queueStore, consultationStore,

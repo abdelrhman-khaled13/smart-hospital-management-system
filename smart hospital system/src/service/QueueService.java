@@ -36,6 +36,12 @@ public interface QueueService {
     }
 
     default Result getWaitingQueue() {
-        return currentQueue();
+        Result result = currentQueue();
+        if (result.isFailure()) return result;
+        java.util.List<domain.scheduling.QueueEntry> waiting = new java.util.ArrayList<>();
+        for (domain.scheduling.QueueEntry entry : common.TypedLists.copyOf(result.getData(), domain.scheduling.QueueEntry.class)) {
+            if ("WAITING".equals(entry.getStatus())) waiting.add(entry);
+        }
+        return Result.ok(waiting);
     }
 }

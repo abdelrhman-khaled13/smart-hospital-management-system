@@ -3,6 +3,7 @@ package UI.users;
 import domain.people.UserAccount;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import UI.component.ReadOnlyTableModel;
 import java.awt.*;
 import java.util.List;
 
@@ -11,7 +12,7 @@ public class UsersPanel extends JPanel implements UsersView {
     private final JPasswordField passwordField = new JPasswordField(15);
     private final JComboBox<String> roleBox = new JComboBox<>(new String[]{"ADMINISTRATOR","RECEPTIONIST","DOCTOR","PHARMACIST","ACCOUNTANT"});
     private final JButton createButton = new JButton("Create User");
-    private final DefaultTableModel model = new DefaultTableModel(new Object[]{"ID","Username","Role","Active"}, 0);
+    private final DefaultTableModel model = new ReadOnlyTableModel(new Object[]{"ID","Username","Role","Active"});
     private final JTable table = new JTable(model);
     private final JLabel status = new JLabel(" ");
     private UsersPresenter presenter;

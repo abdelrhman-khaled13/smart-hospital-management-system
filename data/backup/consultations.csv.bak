@@ -1,0 +1,4 @@
+id,appointmentId,symptoms,systolic,diastolic,heartRate,temperature,oxygen,diagnosis,notes,createdAt
+CON-0001,APT-0002,,120,80,120,35.0,99,idk,idk,2026-12-19T02:50:28.454026796
+CON-0002,APT-0005,,120,80,120,40.0,99,idk,idk,2026-12-19T03:22:16.699491410
+CON-0003,APT-0004,,120,80,120,40.0,100,idk,idk,2026-12-19T03:26:14.942422431

@@ -38,10 +38,10 @@ public final class PatientServiceImpl implements PatientService {
     }
 
     @Override public Result register(PatientDraft draft) throws StorageException {
-        Patient patient = fromDraft(ids.next("PAT"), draft, true);
-        ValidationResult validation = validator.validate(patient);
+        ValidationResult validation = validator.validateDraft(draft);
         if (!validation.isValid()) return Result.fail(ErrorCode.VALIDATION_FAILED, validation.joined());
-        if (findByPhone(patient.getPhone(), null) != null) return Result.fail(ErrorCode.DUPLICATE_ENTRY, "A patient with this phone number already exists.");
+        if (findByPhone(draft.phone(), null) != null) return Result.fail(ErrorCode.DUPLICATE_ENTRY, "A patient with this phone number already exists.");
+        Patient patient = fromDraft(ids.next("PAT"), draft, true);
         unitOfWork.execute(() -> { patients.save(patient); });
         events.publish(new PatientRegistered(patient.getId()));
         return Result.ok(patient);
@@ -63,7 +63,7 @@ public final class PatientServiceImpl implements PatientService {
         Patient current = get(patientId);
         if (current == null) return Result.fail(ErrorCode.NOT_FOUND, "Patient was not found.");
         Patient updated = new Patient(current.getId(), current.getName(), current.getPhone(), current.getAddress(),
-                current.getDateOfBirth(), current.getEmergencyContact(), active);
+                current.getDateOfBirth(), current.getEmergencyContact(), active, current.getAllergies());
         unitOfWork.execute(() -> { patients.save(updated); });
         return Result.ok(updated);
     }
@@ -115,7 +115,7 @@ public final class PatientServiceImpl implements PatientService {
         if (draft == null) return new Patient(id, "", "", "", null, "", active);
         String emergency = join(draft.emergencyContactName(), draft.emergencyContactPhone());
         return new Patient(id, clean(draft.fullName()), clean(draft.phone()), clean(draft.address()),
-                draft.dateOfBirth(), emergency, active);
+                draft.dateOfBirth(), emergency, active, clean(draft.allergies()));
     }
 
     private static String join(String first, String second) {

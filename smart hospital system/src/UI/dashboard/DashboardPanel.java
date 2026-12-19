@@ -4,7 +4,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.Map;
 
-public class DashboardPanel extends JPanel implements DashboardView {
+public class DashboardPanel extends JPanel implements DashboardView, UI.mainframe.Navigator.ScreenLifecycle {
+    private final JLabel users = new JLabel("Users: 0");
     private final JLabel patients = new JLabel("Patients: 0");
     private final JLabel appointments = new JLabel("Today's Appointments: 0");
     private final JLabel waiting = new JLabel("Waiting Queue: 0");
@@ -14,9 +15,9 @@ public class DashboardPanel extends JPanel implements DashboardView {
 
     public DashboardPanel() {
         setLayout(new BorderLayout(10,10));
-        JPanel cards = new JPanel(new GridLayout(2,2,10,10));
+        JPanel cards = new JPanel(new GridLayout(0,3,10,10));
         cards.setBorder(BorderFactory.createEmptyBorder(20,20,20,20));
-        for (JLabel lbl : new JLabel[]{patients, appointments, waiting, completed}) {
+        for (JLabel lbl : new JLabel[]{patients, appointments, waiting, completed, users}) {
             lbl.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(new Color(200,200,200)),
                     BorderFactory.createEmptyBorder(20,20,20,20)));
@@ -32,8 +33,12 @@ public class DashboardPanel extends JPanel implements DashboardView {
 
     public void setPresenter(DashboardPresenter presenter) { this.presenter = presenter; }
 
+    @Override public void onShow() { if (presenter != null) presenter.activate(); }
+    @Override public void onHide() { if (presenter != null) presenter.dispose(); }
+
     @Override
     public void showCounters(Map<String, Integer> counters) {
+        users.setText("Users: " + counters.getOrDefault("users", 0));
         patients.setText("Patients: " + counters.getOrDefault("patients", 0));
         appointments.setText("Today's Appointments: " + counters.getOrDefault("appointmentsToday", 0));
         waiting.setText("Waiting Queue: " + counters.getOrDefault("waiting", 0));
